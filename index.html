@@ -84,20 +84,20 @@ body{margin:0;font-family:ui-rounded,"PingFang SC","Hiragino Sans GB","Microsoft
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:40px}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 90px}
-.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.topbar{position:relative;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .brand{font-weight:800;font-size:15px;letter-spacing:.02em}
 .brand small{display:block;color:var(--muted);font-weight:600;font-size:12px;margin-top:2px}
 .theme-picker{position:relative}
 .theme-toggle{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:800;font-size:13.5px;color:var(--ink);box-shadow:var(--shadow);min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .theme-toggle .chev{transition:transform .25s;color:var(--muted)}
 .theme-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.theme-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(430px,88vw);background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .22s,transform .22s}
+.theme-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(430px,88vw);background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .22s,transform .22s}
 .theme-panel[hidden]{display:none}
 .theme-panel.open{opacity:1;transform:none}
-.theme-panel button{border:2px solid var(--line);background:var(--card2);border-radius:16px;padding:10px 6px;font-weight:700;font-size:12.5px;color:var(--ink);min-height:52px;line-height:1.35}
+.theme-panel button{border:2px solid var(--line);background:var(--card2);border-radius:16px;padding:10px 6px;font-weight:700;font-size:12.5px;color:var(--ink);min-height:52px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
 .theme-panel button .tic{display:block;font-size:19px;margin-bottom:2px}
 .theme-panel button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-@media(max-width:480px){.theme-panel{grid-template-columns:repeat(3,1fr);width:min(340px,90vw)}.theme-panel button{font-size:11.5px;padding:8px 2px}}
+@media(max-width:480px){.theme-picker{position:static}.theme-panel{left:0;right:0;width:auto;max-width:100%;transform-origin:top center}.theme-panel button{font-size:11.5px;padding:8px 2px}}
 @media (prefers-reduced-motion:reduce){.theme-panel,.theme-toggle .chev{transition:none}}
 .hero{background:var(--card);border:2px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:20px 18px 14px;position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;left:0;right:0;top:0;height:14px;
@@ -193,7 +193,7 @@ section{margin-top:22px}
 .btn.small{padding:6px 13px;font-size:13px;min-height:38px}
 .btn.danger{background:var(--red);color:#fff}
 .btnrow{display:flex;flex-wrap:wrap;gap:8px}
-.accounts{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.accounts{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
 .acc{position:relative}
 .acc.archived{opacity:.62}
 .acc .type{display:inline-block;background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;color:var(--muted)}
@@ -204,6 +204,7 @@ section{margin-top:22px}
 .empty{text-align:center;padding:34px 18px;color:var(--muted);line-height:1.7}
 .empty .big{font-size:19px;font-weight:900;color:var(--ink);margin-bottom:4px}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.filters>*{min-width:0}
 input,select,textarea{background:var(--input);border:2px solid var(--line);border-radius:14px;padding:9px 12px;min-height:44px;width:100%}
 input:focus,select:focus,textarea:focus{outline:3px solid var(--accent2);border-color:var(--accent)}
 .txlist{display:grid;gap:9px}
@@ -217,6 +218,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent2);border-
 .iconbtn{border:2px solid var(--line);background:var(--card2);border-radius:12px;width:40px;height:40px;font-size:15px;padding:0}
 .stats-grid{grid-template-columns:1fr 1fr}
 .stat-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stat-controls>*{min-width:0}
 .stat-seg{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
 .stat-seg button{border:2px solid var(--line);background:var(--card2);border-radius:999px;font-weight:800;padding:8px 16px;min-height:44px;color:var(--muted)}
 .stat-seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -295,7 +297,7 @@ html[data-theme="night"] .hearts button.on,html[data-theme="xmas"] .hearts butto
 .dec-hist{margin-top:16px}
 .dec-hist h3{margin:0 0 8px;font-size:16px}
 .dec-row{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:9px 12px;margin-bottom:8px;background:var(--card);flex-wrap:wrap}
-.dec-row .mid{flex:1;min-width:160px}
+.dec-row .mid{flex:1;min-width:min(160px,100%)}
 .dec-row .t1{font-weight:800}
 .dec-row .t2{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5}
 .dec-chip{display:inline-block;border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:900;color:#fff;background:var(--accent);flex:none}
@@ -527,7 +529,7 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
     </div>
   </section>
   </div><!-- /page more -->
-<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.7</div>
+<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.8</div>
 </div>
 
 <div class="global-bubble" id="globalBubble" aria-live="polite"></div>
