@@ -159,9 +159,12 @@ html[data-theme="night"] .greet b,html[data-theme="xmas"] .greet b,html[data-the
 @keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-14px) rotate(-2deg)}65%{transform:translateY(0)}82%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 .animal.hop svg{animation:hop .55s ease}
 @media (prefers-reduced-motion:reduce){.animal.hop svg{animation:none}.bubble{transition:none}}
-.badges-head{margin-top:16px;font-weight:900;font-size:14px}
-.badges-head small{color:var(--muted);font-weight:700;margin-left:6px}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.badges-head{margin-top:16px;font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px;width:100%;background:none;border:none;padding:6px 2px;cursor:pointer;color:inherit;font-family:inherit;text-align:left}
+.badges-head small{color:var(--muted);font-weight:700}
+.badges-head .chev{margin-left:auto;color:var(--muted);font-size:13px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+@media(max-width:640px){.badges{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:360px){.badges{grid-template-columns:1fr}}
 .month-sum{margin-top:14px}
 .month-sum.highlight{border-color:var(--gold);box-shadow:0 10px 28px rgba(242,182,79,.28)}
 .month-sum h3{margin:0 0 4px;font-size:18px}
@@ -174,9 +177,13 @@ html[data-theme="night"] .greet b,html[data-theme="xmas"] .greet b,html[data-the
 .ms-msg b{color:var(--accent)}
 html[data-theme="night"] .ms-msg b,html[data-theme="xmas"] .ms-msg b,html[data-theme="magic"] .ms-msg b,html[data-theme="camp"] .ms-msg b,html[data-theme="ocean"] .ms-msg b{color:var(--gold)}
 @media(max-width:820px){.ms-grid{grid-template-columns:1fr 1fr}}
-.badge{display:flex;align-items:center;gap:6px;background:var(--card2);border:2px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
-.badge.locked{opacity:.45;filter:grayscale(.7)}
-.badge .dot{width:18px;height:18px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:11px;color:#5a3b00;flex:none}
+.badge{display:flex;align-items:flex-start;gap:7px;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:9px 11px;font-size:12.5px;font-weight:700;min-width:0}
+.badge.locked{opacity:.55;filter:grayscale(.7)}
+.badge .dot{width:20px;height:20px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:11px;color:#5a3b00;flex:none;margin-top:1px}
+.badge .bmain{min-width:0}
+.badge .bname{font-size:13.5px;font-weight:900}
+.badge .bdesc{color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.45;margin-top:1px}
+.badge .bdate{color:var(--accent);font-size:11px;font-weight:800;margin-top:2px}
 .grid{display:grid;gap:14px;margin-top:16px}
 .summary{grid-template-columns:repeat(4,1fr)}
 .card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px}
@@ -507,8 +514,8 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
   <div class="page" data-page="more" role="tabpanel" aria-label="更多">
   <section style="margin-top:0">
     <div class="card">
-      <div class="badges-head" id="badgesHead" style="margin-top:0"></div>
-      <div class="badges" id="badges"></div>
+      <button type="button" class="badges-head" id="badgesHead" style="margin-top:0" aria-expanded="false" aria-controls="badges"></button>
+      <div class="badges" id="badges" hidden></div>
     </div>
   </section>
 
@@ -529,7 +536,7 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
     </div>
   </section>
   </div><!-- /page more -->
-<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.8</div>
+<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.9</div>
 </div>
 
 <div class="global-bubble" id="globalBubble" aria-live="polite"></div>
@@ -606,7 +613,10 @@ function migrateState(s){
     s.customSubs[type] = out;
   });
   s.theme = validTheme(s.theme);
-  s.flags = Object.assign({nightOwl:false,earlyBird:false,exported:false}, s.flags||{});
+  s.flags = Object.assign({nightOwl:false,earlyBird:false,exported:false,easterEgg:false,pokeMaster:false,themeSwitchCount:0,themesUsed:[],backupCount:0,statHalf:false,statYear:false,specialAmt:false,achInit:false}, s.flags||{});
+  if(!s.achievements || typeof s.achievements!=="object") s.achievements = {};
+  if(s.flags.exported && !(s.flags.backupCount>0)) s.flags.backupCount = 1;
+  if(!Array.isArray(s.flags.themesUsed) || !s.flags.themesUsed.length) s.flags.themesUsed = [s.theme];
   /* v3：裁决历史与累计裁决次数（旧数据无此字段时补齐，重复迁移幂等） */
   if(!Array.isArray(s.decisions)) s.decisions = [];
   s.decisions = s.decisions.filter(function(d){ return d && typeof d==="object" && d.verdictId; }).slice(0,50);
@@ -619,11 +629,11 @@ var TYPE_LABEL = {income:"收入",expense:"支出",transfer:"转账",adjust:"调
 var TYPE_ICON = {income:"收",expense:"支",transfer:"转",adjust:"调"};
 
 var ANIMALS = [
- {id:"raccoon",name:"浣熊",role:"店主 · 你",lines:["钱袋子又鼓了一点点，开心！","记账的浣熊最有安全感啦。","洗洗小手，再数一遍余额。","今天也要好好吃饭、好好存钱。"]},
- {id:"otter",name:"海獭",role:"气氛组",lines:["抱着小贝壳，陪你一起记！","哗啦啦，收入像小溪一样流进来。","别怕花钱，记下来就不怕啦。","要不要吃颗小坚果庆祝一下？"]},
- {id:"cat",name:"塞尔凯特卷毛猫",role:"优雅顾问",lines:["卷卷的毛，卷卷的账，都要理顺。","优雅地花钱，优雅地记账。","这笔支出，品味不错。","喵，余额看起来很体面。"]},
- {id:"crow",name:"乌鸦",role:"收藏家",lines:["亮晶晶的硬币，我都帮你盯着。","嘎！这笔账我记在小本本上了。","省下来的钱，都会变成宝藏。","别小看小钱，攒起来亮闪闪。"]},
- {id:"owl",name:"纵纹腹小鸮",role:"账房先生",lines:["咕咕，利息我每天都帮你算好。","夜里我守着账本，你安心睡。","日终余额乘年利率除以三百六十五。","小鸮提醒：记得定期备份哦。"]}
+ {id:"raccoon",name:"浣熊",role:"店主 · 你",lines:["钱袋子又鼓了一点点，开心！","记账的浣熊最有安全感啦。","洗洗小手，再数一遍余额。","今天也要好好吃饭、好好存钱。","洗洗小手，洗洗小账，心情都亮晶晶。","囤货可以，囤账也要勤快哦。","钱袋子拍一拍，听听声响，嗯，踏实。","今天的快乐和支出，都记下来啦。","尾巴圈住钱袋子，谁也别想偷走。","存钱就像囤坚果，一颗一颗来。","账本翻一翻，成就感满满的。","浣熊的快乐：一半是吃，一半是余额上涨。"]},
+ {id:"otter",name:"海獭",role:"气氛组",lines:["抱着小贝壳，陪你一起记！","哗啦啦，收入像小溪一样流进来。","别怕花钱，记下来就不怕啦。","要不要吃颗小坚果庆祝一下？","浮在水面上，陪你慢慢算，不着急。","小贝壳攥紧了，好运也攥紧了。","哗啦啦，水流的声音最治愈啦。","累的时候就靠着我歇一会儿吧。","每一笔账，都像一颗小石子，沉到心底很安心。","要不要一起晒晒太阳，再记账？","游啊游，游向余额变多的方向。","我的小爪子，专门用来给你比心。"]},
+ {id:"cat",name:"塞尔凯特卷毛猫",role:"优雅顾问",lines:["卷卷的毛，卷卷的账，都要理顺。","优雅地花钱，优雅地记账。","这笔支出，品味不错。","喵，余额看起来很体面。","喵，毛可以乱，账不能乱。","本猫的品味，连账本都要夸一句。","伸个懒腰，优雅地看看余额。","花钱要花在刀刃上，刀刃也要好看。","卷卷的尾巴，卷走所有糊涂账。","喵呜，今天的你也很体面。","理毛三分钟，理账一分钟，完美。","傲娇是我的保护色，关心才是真的。"]},
+ {id:"crow",name:"乌鸦",role:"收藏家",lines:["亮晶晶的硬币，我都帮你盯着。","嘎！这笔账我记在小本本上了。","省下来的钱，都会变成宝藏。","别小看小钱，攒起来亮闪闪。","嘎，黑嘴巴才是乌鸦的标配，看我多帅。","亮晶晶的东西，我的收藏夹里又多一件。","屋顶上风景好，账本也看得清清楚楚。","嘎嘎，省钱的秘诀就是记账，我说的。","每一枚硬币，都有它闪光的时刻。","别小看乌鸦，我可是记性最好的。","收集快乐，也收集余额上涨的瞬间。","嘎，今天有没有什么亮晶晶的好事？"]},
+ {id:"owl",name:"纵纹腹小鸮",role:"账房先生",lines:["咕咕，利息我每天都帮你算好。","夜里我守着账本，你安心睡。","日终余额乘年利率除以三百六十五。","小鸮提醒：记得定期备份哦。","咕，眉毛严肃，心里可软了。","夜里巡逻完毕，账本一切正常。","复利是时间的魔法，我每天都在施法。","咕咕，备份了吗？备份了我就放心了。","白天我也醒着，别小看小鸮。","账目清楚，梦里都踏实。","理性告诉我存钱，心软告诉我也要快乐。","盯——我在盯着利息一点点长大。"]}
 ];
 
 
@@ -750,11 +760,11 @@ function animalSVG(id){
     +'<ellipse cx="75" cy="99" rx="8" ry="6" fill="#6e4525" transform="rotate(18 75 99)"/>'
     +outfitSVG(id)+'</svg>';
   if(id==="cat")return '<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M26 34 L20 10 L46 22Z" fill="#c9a189"/><path d="M94 34 L100 10 L74 22Z" fill="#c9a189"/><path d="M28 30 L25 17 L40 23Z" fill="#f6cfda"/><path d="M92 30 L95 17 L80 23Z" fill="#f6cfda"/><ellipse cx="60" cy="60" rx="42" ry="40" fill="#e3c3a8"/><g fill="none" stroke="#c9a189" stroke-width="3.4" stroke-linecap="round"><path d="M28 44 q6-7 12 0"/><path d="M80 44 q6-7 12 0"/><path d="M46 26 q6-7 12 0"/><path d="M64 26 q6-7 12 0"/><path d="M24 66 q6-7 12 0"/><path d="M84 66 q6-7 12 0"/></g>'+eye+blush+'<path d="M56 66 Q60 63 64 66 Q60 71 56 66Z" fill="#ef6f9c"/><path d="M60 69 Q56 75 51 72 M60 69 Q64 75 69 72" stroke="#3a2a30" stroke-width="2.6" fill="none" stroke-linecap="round"/><g stroke="#b98d6e" stroke-width="2.2" stroke-linecap="round"><path d="M14 62 L32 65"/><path d="M15 74 L32 71"/><path d="M106 62 L88 65"/><path d="M105 74 L88 71"/></g><path d="M44 100 Q60 92 76 100 L73 108 L47 108Z" fill="#ef6f9c"/><circle cx="60" cy="101" r="4" fill="#f2b64f"/>'+outfitSVG(id)+'</svg>';
-  if(id==="crow")return '<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M40 22 Q60 4 84 20 Q70 14 60 24 Q50 13 40 22Z" fill="#2e3247"/><ellipse cx="60" cy="60" rx="40" ry="42" fill="#3c4260"/><ellipse cx="60" cy="78" rx="24" ry="22" fill="#565f87"/><circle cx="42" cy="50" r="6" fill="#fff"/><circle cx="78" cy="50" r="6" fill="#fff"/><circle cx="42" cy="51" r="3.4" fill="#23263a"/><circle cx="78" cy="51" r="3.4" fill="#23263a"/><ellipse cx="29" cy="63" rx="7" ry="4.5" fill="#8f86d8" opacity=".8"/><ellipse cx="91" cy="63" rx="7" ry="4.5" fill="#8f86d8" opacity=".8"/><path d="M48 60 L72 60 L60 76Z" fill="#f2b64f"/><path d="M48 60 L72 60 L60 67Z" fill="#d99a2b"/><path d="M22 66 Q8 84 24 96 Q30 78 32 68Z" fill="#2e3247"/><path d="M98 66 Q112 84 96 96 Q90 78 88 68Z" fill="#2e3247"/><circle cx="60" cy="94" r="7" fill="#f2c14e"/><text x="60" y="98" font-size="9" text-anchor="middle" fill="#8a5f10" font-weight="bold">¥</text>'+outfitSVG(id)+'</svg>';
+  if(id==="crow")return '<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M40 22 Q60 4 84 20 Q70 14 60 24 Q50 13 40 22Z" fill="#2e3247"/><ellipse cx="60" cy="60" rx="40" ry="42" fill="#3c4260"/><ellipse cx="60" cy="78" rx="24" ry="22" fill="#565f87"/><circle cx="42" cy="50" r="6" fill="#fff"/><circle cx="78" cy="50" r="6" fill="#fff"/><circle cx="42" cy="51" r="3.4" fill="#23263a"/><circle cx="78" cy="51" r="3.4" fill="#23263a"/><ellipse cx="29" cy="63" rx="7" ry="4.5" fill="#8f86d8" opacity=".8"/><ellipse cx="91" cy="63" rx="7" ry="4.5" fill="#8f86d8" opacity=".8"/><path d="M48 60 L72 60 L60 76Z" fill="#1d1f2b"/><path d="M48 60 L72 60 L60 67Z" fill="#33374d"/><path d="M52 61.5 L63 61.5 L57 66Z" fill="#5a6080" opacity=".85"/><path d="M48 60 L72 60" stroke="#10121c" stroke-width="1.6" stroke-linecap="round"/><path d="M22 66 Q8 84 24 96 Q30 78 32 68Z" fill="#2e3247"/><path d="M98 66 Q112 84 96 96 Q90 78 88 68Z" fill="#2e3247"/><circle cx="60" cy="94" r="7" fill="#f2c14e"/><text x="60" y="98" font-size="9" text-anchor="middle" fill="#8a5f10" font-weight="bold">¥</text>'+outfitSVG(id)+'</svg>';
   return '<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M28 30 L22 12 L44 22Z" fill="#8a6a4a"/><path d="M92 30 L98 12 L76 22Z" fill="#8a6a4a"/><ellipse cx="60" cy="60" rx="42" ry="43" fill="#a37d55"/><ellipse cx="60" cy="82" rx="25" ry="20" fill="#f3e6cf"/><g stroke="#c8a678" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M46 78 q5 5 10 0"/><path d="M64 78 q5 5 10 0"/><path d="M55 88 q5 5 10 0"/></g><circle cx="42" cy="50" r="13" fill="#fff8ec"/><circle cx="78" cy="50" r="13" fill="#fff8ec"/><circle cx="42" cy="51" r="6" fill="#2e2118"/><circle cx="78" cy="51" r="6" fill="#2e2118"/><circle cx="44" cy="49" r="2" fill="#fff"/><circle cx="80" cy="49" r="2" fill="#fff"/><ellipse cx="27" cy="66" rx="6.5" ry="4" fill="#ffb3c9" opacity=".8"/><ellipse cx="93" cy="66" rx="6.5" ry="4" fill="#ffb3c9" opacity=".8"/><path d="M53 62 L67 62 L60 71Z" fill="#f2b64f"/><path d="M20 64 Q8 84 24 96 Q30 76 31 66Z" fill="#8a6a4a"/><path d="M100 64 Q112 84 96 96 Q90 76 89 66Z" fill="#8a6a4a"/>'+outfitSVG(id)+'</svg>';
 }
 /* ============ 状态 ============ */
-function defaultState(){return {version:1,theme:"pink",accounts:[],txs:[],customSubs:{expense:{},income:{}},lastInterestSeen:0,decisions:[],flags:{nightOwl:false,earlyBird:false,exported:false,decisionCount:0}};}
+function defaultState(){return {version:1,theme:"pink",accounts:[],txs:[],customSubs:{expense:{},income:{}},lastInterestSeen:0,decisions:[],flags:{nightOwl:false,earlyBird:false,exported:false,decisionCount:0,easterEgg:false,pokeMaster:false,themeSwitchCount:0,themesUsed:["pink"],backupCount:0,statHalf:false,statYear:false,specialAmt:false,achInit:false},achievements:{}};}
 var state = load();
 function load(){
   try{
@@ -856,8 +866,18 @@ function renderZoo(){
   document.querySelectorAll("[data-animal]").forEach(function(btn){
     btn.addEventListener("click",function(){
       var a = ANIMALS.filter(function(x){return x.id===btn.dataset.animal;})[0];
-      lineIdx[a.id] = ((lineIdx[a.id]||0)+1);
-      say(a.id, a.lines[(lineIdx[a.id]-1)%a.lines.length]);
+      clickCount[a.id] = (clickCount[a.id]||0)+1;
+      var poke = POKE_LINES[a.id] && POKE_LINES[a.id][clickCount[a.id]];
+      if(poke){
+        say(a.id, poke);
+        unlockEgg();
+        if(clickCount[a.id]>=15 && !state.flags.pokeMaster){
+          state.flags.pokeMaster = true; save(); renderBadges();
+        }
+      }else{
+        lineIdx[a.id] = ((lineIdx[a.id]||0)+1);
+        say(a.id, a.lines[(lineIdx[a.id]-1)%a.lines.length]);
+      }
     });
   });
 }
@@ -883,20 +903,136 @@ function say(id, text){
   clearTimeout(bubbleTimers[id]);
   bubbleTimers[id] = setTimeout(function(){ b.classList.remove("show"); }, 3600);
 }
-var TASKS = ["记下今天的第一笔账","看看每个账户的余额对不对","给一笔支出选个详细子分类","导出一份 JSON 备份收好","想一想这个月想存下多少钱","检查一下计息账户的年利率"];
+/* ============ 小彩蛋（v5.9） ============ */
+function unlockEgg(){
+  if(!state.flags.easterEgg){
+    state.flags.easterEgg = true; save();
+    try{ renderBadges(); }catch(e){}
+  }
+}
+/* 连点同一成员的隐藏台词 */
+var POKE_LINES = {
+  raccoon:{7:"哎呀，点我七次啦，尾巴都要被你点蓬了！",15:"十五次！浣熊认输，钱袋子分你一半（云分）。",30:"三十次了……你是把我当按钮了吗，哼，怪可爱的。"},
+  otter:{7:"哗啦，点七次啦，小贝壳都笑出声了。",15:"十五次啦，我浮起来给你转个圈！",30:"三十次……我数着呢，一次都没落下哦。"},
+  cat:{7:"喵，点七次了，本猫的毛都卷得更卷了。",15:"十五次。哼，看在你这么喜欢我的份上，原谅你。",30:"三十次了，傲娇如我，也被你点软了。"},
+  crow:{7:"嘎！点七次，我的黑嘴巴都亮了！",15:"十五次，收藏家宣布：你被我收藏了。",30:"三十次！嘎嘎，你的毅力也是亮晶晶的宝藏。"},
+  owl:{7:"咕，点七次了，眉毛都严肃不起来了。",15:"十五次。账房先生记录在案：浣熊很喜欢小鸮。",30:"三十次……好吧，我也喜欢你，记在账本扉页了。"}
+};
+var clickCount = {};
+/* 特殊金额专属反应 */
+var SPECIAL_AMOUNTS = {
+  "5.20":["otter","5.20！这个数字在表白，账本都脸红了。"],
+  "13.14":["cat","13.14，一生一世的数字，优雅地记下了。"],
+  "66.66":["crow","66.66，顺顺顺！好运硬币大丰收！"],
+  "88.88":["raccoon","88.88，发发发发，钱袋子笑出声啦！"],
+  "520.00":["otter","520！爱意满满的一笔，我抱着贝壳祝福你。"],
+  "1314.00":["owl","咕，1314，一生一世，账房先生都心软了。"],
+  "6.66":["crow","6.66，小顺溜，亮晶晶！"],
+  "8.88":["raccoon","8.88，小发发，记好啦！"],
+  "100.00":["cat","整整一百，圆圆满满，体面。"],
+  "0.01":["owl","咕，一分钱也是钱，账本从不嫌弃。"]
+};
+var DEEP_NIGHT_LINES = [
+  ["owl","咕……都这个点了还在记账，记完快去睡，我守着。"],
+  ["owl","深夜的账记好了，剩下的交给梦吧，晚安浣熊。"],
+  ["owl","嘘，夜里记账的小鸮陪你，但只陪这一笔哦。"]
+];
+var DAWN_LINES = [
+  ["raccoon","天刚蒙蒙亮就记账，浣熊是勤劳的小太阳！"],
+  ["raccoon","清晨第一笔，带着晨露的清新，记好啦。"],
+  ["otter","哗啦，这么早！小溪都还没醒，你先醒啦。"]
+];
+/* 节日彩蛋（固定日期） */
+var FESTIVALS = {
+  "01-01":["raccoon","元旦快乐！新的一年，钱袋子和快乐一起长大！"],
+  "02-14":["otter","情人节快乐！抱着小贝壳，把爱意都记进账本里。"],
+  "03-08":["cat","女神节快乐！今天的你，优雅又闪闪发光。"],
+  "05-20":["otter","520！今天适合表白，也适合记一笔甜甜的账。"],
+  "06-01":["raccoon","儿童节快乐！浣熊永远是小朋友，今天多吃颗糖。"],
+  "10-01":["crow","国庆快乐！假期也要把亮晶晶的账记好哦。"],
+  "11-11":["crow","双十一到啦，购物车冷静点，决策所随时开庭！"],
+  "12-24":["owl","平安夜快乐。咕，今晚早点休息，苹果我帮你守着。"],
+  "12-25":["otter","圣诞快乐！哗啦啦，礼物和好运一起到账。"],
+  "12-31":["owl","跨年夜啦。这一年的账都记清楚了，明年继续陪你。"]
+};
+function festivalToday(now){
+  now = now || new Date();
+  var key = String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  return FESTIVALS[key] || null;
+}
+/* 切换主题的专属一句话 */
+var THEME_LINES = {
+  pink:["raccoon","粉色蛋糕店开张啦，今天也要甜甜地记账！"],
+  forest:["otter","奶油森林里空气真好，陪你慢慢记。"],
+  night:["owl","咕，夜晚小鸮模式，护眼又安心。"],
+  sakura:["cat","樱花飘落，账本也要优雅地翻页。"],
+  beach:["otter","海边夏日！哗啦啦，浪花和收入一起涌来。"],
+  maple:["crow","枫叶红啦，秋天的宝藏我都帮你盯着。"],
+  xmas:["raccoon","雪夜圣诞，钱袋子也要过节啦！"],
+  magic:["owl","魔法学院开课：今天的咒语是复利增长。"],
+  camp:["crow","星空露营，篝火边数硬币最有感觉了。"],
+  ocean:["otter","海底世界，我的主场！气泡和账目一起上升。"],
+  carnival:["cat","糖果游乐园，派对帽戴好，优雅地狂欢。"],
+  mintchoco:["raccoon","薄巧冰淇淋！薄荷和巧克力各一半，刚刚好。"]
+};
+/* 决策所彩蛋台词 */
+var DEC_STREAK_LINES = [
+  ["crow","嘎，同一件东西问了三次啦，看来是真心动了。"],
+  ["owl","咕，三次开庭同一件东西，心里的答案其实很清楚了。"]
+];
+var DEC_BUY_STREAK_LINES = [
+  ["cat","喵，连续好几次都是「买吧」，动物园今天格外大方。"],
+  ["raccoon","连着买买买，钱袋子表示：快乐就好，记账跟上！"]
+];
+var DEC_BOUGHT_LINES = [
+  ["raccoon","买下啦！记得记一笔账，快乐和账目一起收藏。"],
+  ["otter","哗啦，新东西到手，要好好珍惜它哦。"],
+  ["crow","嘎，宝藏入库！我帮你登记在收藏册上了。"]
+];
+var DEC_DROPPED_LINES = [
+  ["owl","咕，放下也是一种智慧，账房先生为你点赞。"],
+  ["cat","优雅地转身，不买也是一种品味。"],
+  ["otter","哗啦，没关系，省下的钱会变成别的快乐。"]
+];
+var decEggIdx = 0;
+function decEggSay(pool){
+  var r = pool[decEggIdx % pool.length]; decEggIdx++;
+  unlockEgg();
+  setTimeout(function(){ say(r[0], r[1]); }, 500);
+}
+/* 里程碑庆祝 */
+function checkMilestone(){
+  try{
+    var total = state.txs.length;
+    if(total>0 && total%100===0){
+      unlockEgg();
+      setTimeout(function(){ say("crow","嘎嘎！累计记账满 "+total+" 笔啦，账本大山又高了一截！"); }, 2600);
+      return;
+    }
+    var days = {}; state.txs.forEach(function(t){ days[t.date]=1; });
+    var streak = streakDays(Object.keys(days), todayStr());
+    var todayCount = state.txs.filter(function(t){return t.date===todayStr();}).length;
+    if(todayCount===1 && [7,14,30,100].indexOf(streak)>=0){
+      unlockEgg();
+      setTimeout(function(){ say("otter","哗啦啦，连续记账 "+streak+" 天啦！小贝壳都为你鼓掌。"); }, 2600);
+    }
+  }catch(e){}
+}
+
+var TASKS = ["记下今天的第一笔账","看看每个账户的余额对不对","给一笔支出选个详细子分类","导出一份 JSON 备份收好","想一想这个月想存下多少钱","检查一下计息账户的年利率","点一点动物园的大家，听听他们说话","去统计页看看这个月的支出分类","想一想有没有闲置可以出掉回血","给常用账户起个可爱的名字","翻翻裁决记录，看看上次买没买","夸夸自己，这个月记账很认真"];
 var TIME_SLOTS = [
   {key:"dawn", from:5, to:8, label:"清晨", member:"raccoon", hello:"清晨好",
-   lines:["天刚亮，钱袋子也醒啦，今天先记第一笔！","早起的浣熊有热早餐吃，账也要趁热记。","晨光里数一数余额，一天都踏实。"]},
+   lines:["天刚亮，钱袋子也醒啦，今天先记第一笔！","早起的浣熊有热早餐吃，账也要趁热记。","晨光里数一数余额，一天都踏实。","清晨的空气甜甜的，账本也清清爽爽。","新的一天，钱袋子陪你一起出发。","早餐吃好，账记好，今天稳了。"]},
   {key:"morning", from:8, to:11, label:"上午", member:"otter", hello:"上午好",
-   lines:["上午的阳光暖暖的，陪你把账记清楚！","哗啦啦，新的一天，收入也在路上。","抱着小贝壳陪你开工，记账不孤单。"]},
+   lines:["上午的阳光暖暖的，陪你把账记清楚！","哗啦啦，新的一天，收入也在路上。","抱着小贝壳陪你开工，记账不孤单。","上午效率最高，顺手把账也理一理。","阳光洒进账本，每一页都暖暖的。","哗啦，上午好呀，今天也要顺顺利利。"]},
   {key:"noon", from:11, to:14, label:"中午", member:"cat", hello:"中午好",
-   lines:["午餐时间到，优雅地吃，也优雅地记。","中午小憩一下，顺手把上午的账补上。","喵，午后的账本也要保持体面。"]},
+   lines:["午餐时间到，优雅地吃，也优雅地记。","中午小憩一下，顺手把上午的账补上。","喵，午后的账本也要保持体面。","午饭的账记好了吗？本猫可是盯着的。","中午眯一会儿，下午继续优雅。","喵，热乎的午餐配上清楚的账，完美。"]},
   {key:"afternoon", from:14, to:18, label:"下午", member:"crow", hello:"下午好",
-   lines:["嘎，下午的每一笔我都帮你盯着呢。","亮晶晶的硬币在向你招手，记下来吧。","下午茶可以喝，账也要记哦。"]},
+   lines:["嘎，下午的每一笔我都帮你盯着呢。","亮晶晶的硬币在向你招手，记下来吧。","下午茶可以喝，账也要记哦。","嘎，下午的风里有亮晶晶的味道。","困了就伸个懒腰，账本陪你撑到下班。","下午的每一笔，都是生活的注脚。"]},
   {key:"evening", from:18, to:22, label:"傍晚", member:"otter", hello:"晚上好",
-   lines:["傍晚啦，把今天的账收个尾，就能安心休息。","晚饭吃了吗？吃完记得把这笔记上。","一天辛苦啦，账本陪你一起收工。"]},
+   lines:["傍晚啦，把今天的账收个尾，就能安心休息。","晚饭吃了吗？吃完记得把这笔记上。","一天辛苦啦，账本陪你一起收工。","晚霞很美，余额也值得看一眼。","哗啦，晚上好，今天过得怎么样？","把今天的账收好，明天轻装上阵。"]},
   {key:"night", from:22, to:29, label:"深夜", member:"owl", hello:"夜深啦",
-   lines:["咕咕，夜深了，记完这笔就早点休息吧。","小鸮守夜中，你记账，我守着，记完就睡。","深夜的账本有我看着，浣熊别熬太晚。"]}
+   lines:["咕咕，夜深了，记完这笔就早点休息吧。","小鸮守夜中，你记账，我守着，记完就睡。","深夜的账本有我看着，浣熊别熬太晚。","咕，星星都睡了，你也快去休息。","夜里记账的小鸮陪你，但别贪杯哦。","月亮说：记完这笔就晚安。"]}
 ];
 function slotFor(hour){
   var h = hour < 5 ? hour + 24 : hour;
@@ -914,13 +1050,15 @@ function renderGreet(){
   var now = new Date();
   var doy = Math.floor((now - new Date(now.getFullYear(),0,0))/86400000);
   var slot = slotFor(now.getHours());
-  var a = ANIMALS.filter(function(x){return x.id===slot.member;})[0];
+  var fest = festivalToday(now);
+  if(fest) unlockEgg();
+  var a = ANIMALS.filter(function(x){return x.id===(fest?fest[0]:slot.member);})[0];
   var task = TASKS[doy % TASKS.length];
   var doneToday = state.txs.some(function(t){return t.date===todayStr();});
   var nightHint = (slot.key==="night" && state.theme!=="night")
     ? '<div class="task">深夜护眼小提示：点右上角可以切换到「夜晚小鸮」主题哦。</div>' : "";
   document.getElementById("greet").innerHTML =
-    "<b>"+a.name+"</b> 说："+slot.hello+"，浣熊！"+dutyLine(slot)
+    "<b>"+a.name+"</b> 说："+slot.hello+"，浣熊！"+(fest?fest[1]:dutyLine(slot))
     + '<div class="task">今日小任务：'+task+'　'
     + (doneToday && task===TASKS[0] ? '<span class="done">已完成 ✓</span>' : '')
     + (doneToday ? '<span class="done">（今天已经记过账啦，很棒）</span>' : '（还没记账，点右下角「记一笔」开始）')
@@ -935,42 +1073,114 @@ function streakDays(dates, today){
   while(set[cur]){ n++; cur = addDays(cur,-1); }
   return n;
 }
+/* ============ 成就徽章（v5.9：扩充 + 点亮日期 + 可收纳） ============ */
+/* 旧版 20 个成就的 id：升级前已解锁但无日期记录，显示「较早点亮」，不编造日期 */
+var LEGACY_ACH = {open:1,firstTx:1,tx10:1,tx50:1,tx100:1,subs5:1,subs10:1,interest0:1,interest10:1,
+  interest100:1,days7:1,streak3:1,streak7:1,accounts3:1,surplus:1,nightOwl:1,earlyBird:1,
+  exported:1,decision1:1,decision10:1};
+var ACHIEVEMENTS = [
+  {id:"open",name:"开张大吉",desc:"建第一个账户",test:function(c){return c.accounts>0;}},
+  {id:"firstTx",name:"第一笔账",desc:"记第一笔流水",test:function(c){return c.txs>0;}},
+  {id:"tx10",name:"记账达人",desc:"累计记账满 10 笔",test:function(c){return c.txs>=10;}},
+  {id:"tx50",name:"账本小山丘",desc:"累计记账满 50 笔",test:function(c){return c.txs>=50;}},
+  {id:"tx100",name:"账本大山",desc:"累计记账满 100 笔",test:function(c){return c.txs>=100;}},
+  {id:"tx200",name:"账本小山脉",desc:"累计记账满 200 笔",test:function(c){return c.txs>=200;}},
+  {id:"tx500",name:"账本群山",desc:"累计记账满 500 笔",test:function(c){return c.txs>=500;}},
+  {id:"subs5",name:"分类探索家",desc:"用过 5 个详细子分类",test:function(c){return c.subs>=5;}},
+  {id:"subs10",name:"子分类收藏家",desc:"用过 10 个详细子分类",test:function(c){return c.subs>=10;}},
+  {id:"subs20",name:"子分类大师",desc:"用过 20 个详细子分类",test:function(c){return c.subs>=20;}},
+  {id:"interest0",name:"利息小芽",desc:"累计利息大于 0",test:function(c){return c.interest>0;}},
+  {id:"interest10",name:"利息小树",desc:"累计利息达到 ¥10",test:function(c){return c.interest>=10;}},
+  {id:"interest100",name:"利息大树",desc:"累计利息达到 ¥100",test:function(c){return c.interest>=100;}},
+  {id:"interest500",name:"利息成林",desc:"累计利息达到 ¥500",test:function(c){return c.interest>=500;}},
+  {id:"days7",name:"坚持一周",desc:"在 7 个不同日子记过账",test:function(c){return c.days>=7;}},
+  {id:"streak3",name:"三日连记",desc:"连续记账 3 天",test:function(c){return c.streak>=3;}},
+  {id:"streak7",name:"七日连记",desc:"连续记账 7 天",test:function(c){return c.streak>=7;}},
+  {id:"streak14",name:"十四日连记",desc:"连续记账 14 天",test:function(c){return c.streak>=14;}},
+  {id:"streak30",name:"月满连记",desc:"连续记账 30 天",test:function(c){return c.streak>=30;}},
+  {id:"accounts3",name:"账户小队",desc:"拥有 3 个账户",test:function(c){return c.accounts>=3;}},
+  {id:"accounts5",name:"账户大队",desc:"拥有 5 个账户",test:function(c){return c.accounts>=5;}},
+  {id:"surplus",name:"本月有结余",desc:"本月收入大于支出",test:function(c){return c.ms.inc>c.ms.exp && c.ms.inc>0;}},
+  {id:"nightOwl",name:"夜猫子",desc:"22 点后记过一笔账",test:function(c){return !!c.flags.nightOwl;}},
+  {id:"earlyBird",name:"早起鸟",desc:"7 点前记过一笔账",test:function(c){return !!c.flags.earlyBird;}},
+  {id:"exported",name:"备份守护者",desc:"导出过 JSON 备份",test:function(c){return !!c.flags.exported;}},
+  {id:"backup5",name:"备份大管家",desc:"累计导出 JSON 备份 5 次",test:function(c){return (c.flags.backupCount||0)>=5;}},
+  {id:"decision1",name:"初次裁决",desc:"在动物园决策所请大家裁决 1 次",test:function(c){return (c.flags.decisionCount||0)>=1;}},
+  {id:"decision10",name:"决策所常客",desc:"累计请动物园裁决 10 次",test:function(c){return (c.flags.decisionCount||0)>=10;}},
+  {id:"decision30",name:"决策所元老",desc:"累计请动物园裁决 30 次",test:function(c){return (c.flags.decisionCount||0)>=30;}},
+  {id:"bought5",name:"说到做到",desc:"把裁决记录标记「已买」满 5 次",test:function(c){return c.bought>=5;}},
+  {id:"theme10",name:"换装达人",desc:"切换主题满 10 次",test:function(c){return (c.flags.themeSwitchCount||0)>=10;}},
+  {id:"themeAll",name:"主题收藏家",desc:"用过全部 12 个主题",test:function(c){return c.themesUsed>=12;}},
+  {id:"statHalf",name:"半年盘点",desc:"在统计页查看过半年统计",test:function(c){return !!c.flags.statHalf;}},
+  {id:"statYear",name:"年度盘点",desc:"在统计页查看过年度统计",test:function(c){return !!c.flags.statYear;}},
+  {id:"specialAmt",name:"数字有缘人",desc:"记一笔带小秘密的特殊金额",test:function(c){return !!c.flags.specialAmt;}},
+  {id:"eggHunter",name:"彩蛋猎人",desc:"触发任意一个小彩蛋",hidden:true,test:function(c){return !!c.flags.easterEgg;}},
+  {id:"pokeMaster",name:"连点狂魔",desc:"把同一位成员连点 15 次",hidden:true,test:function(c){return !!c.flags.pokeMaster;}}
+];
+var ACH_CHEERS = [
+  ["crow","嘎！新成就点亮啦，亮晶晶的徽章我帮你收好！"],
+  ["raccoon","哇，成就点亮！钱袋子都跟着开心起来啦。"],
+  ["otter","哗啦啦，新徽章到手，抱着贝壳为你庆祝！"],
+  ["owl","咕，成就已记录在册，继续保持，浣熊。"]
+];
+var badgesOpen = false; /* 成就区默认收起，点标题栏展开 */
+var achCheerIdx = 0;
 function renderBadges(){
   var subsUsed = {};
   state.txs.forEach(function(t){ if(t.subcategory) subsUsed[t.type+"·"+t.category+"·"+t.subcategory]=1; });
   var days = {}; state.txs.forEach(function(t){ days[t.date]=1; });
-  var streak = streakDays(Object.keys(days), todayStr());
-  var totalInterest = state.accounts.reduce(function(s,a){return s+(computed[a.id]?computed[a.id].cumInterest:0);},0);
-  var ms = monthSums(thisMonth());
-  var flags = state.flags || {};
-  var list = [
-    ["开张大吉", state.accounts.length>0, "建第一个账户"],
-    ["第一笔账", state.txs.length>0, "记第一笔流水"],
-    ["记账达人", state.txs.length>=10, "累计 10 笔流水"],
-    ["账本小山丘", state.txs.length>=50, "累计 50 笔流水"],
-    ["账本大山", state.txs.length>=100, "累计 100 笔流水"],
-    ["分类探索家", Object.keys(subsUsed).length>=5, "用过 5 个子分类"],
-    ["子分类收藏家", Object.keys(subsUsed).length>=10, "用过 10 个子分类"],
-    ["利息小芽", totalInterest>0, "累计利息大于 0"],
-    ["利息小树", totalInterest>=10, "累计利息达到 ¥10"],
-    ["利息大树", totalInterest>=100, "累计利息达到 ¥100"],
-    ["坚持一周", Object.keys(days).length>=7, "在 7 个不同日子记账"],
-    ["三日连记", streak>=3, "连续记账 3 天"],
-    ["七日连记", streak>=7, "连续记账 7 天"],
-    ["账户小队", state.accounts.length>=3, "拥有 3 个账户"],
-    ["本月有结余", ms.inc>ms.exp && ms.inc>0, "本月收入大于支出"],
-    ["夜猫子", !!flags.nightOwl, "22 点后记过一笔账"],
-    ["早起鸟", !!flags.earlyBird, "7 点前记过一笔账"],
-    ["备份守护者", !!flags.exported, "导出过 JSON 备份"],
-    ["初次裁决", (flags.decisionCount||0)>=1, "在动物园决策所请大家裁决 1 次"],
-    ["决策所常客", (flags.decisionCount||0)>=10, "累计请动物园裁决 10 次"]
-  ];
-  var unlocked = list.filter(function(b){return b[1];}).length;
-  document.getElementById("badgesHead").innerHTML =
-    "成就徽章 <small>已解锁 "+unlocked+" / "+list.length+"</small>";
-  document.getElementById("badges").innerHTML = list.map(function(b){
-    return '<span class="badge'+(b[1]?"":" locked")+'" title="'+esc(b[2])+'"><span class="dot">'+(b[1]?"★":"☆")+'</span>'+b[0]+'</span>';
-  }).join("");
+  var ctx = {
+    txs: state.txs.length,
+    accounts: state.accounts.length,
+    subs: Object.keys(subsUsed).length,
+    days: Object.keys(days).length,
+    streak: streakDays(Object.keys(days), todayStr()),
+    interest: state.accounts.reduce(function(s,a){return s+(computed[a.id]?computed[a.id].cumInterest:0);},0),
+    ms: monthSums(thisMonth()),
+    flags: state.flags || {},
+    bought: (state.decisions||[]).filter(function(d){return d.status==="bought";}).length,
+    themesUsed: ((state.flags||{}).themesUsed||[]).length
+  };
+  state.achievements = state.achievements || {};
+  var firstInit = !ctx.flags.achInit;
+  var newly = [];
+  ACHIEVEMENTS.forEach(function(a){
+    if(state.achievements[a.id]) return; /* 已点亮的保留，不因条件变化熄灭 */
+    var ok = false;
+    try{ ok = !!a.test(ctx); }catch(e){ ok = false; }
+    if(ok){
+      state.achievements[a.id] = {unlockedAt: (firstInit && LEGACY_ACH[a.id]) ? null : todayStr()};
+      if(!firstInit) newly.push(a);
+    }
+  });
+  if(firstInit) state.flags.achInit = true;
+  if(firstInit || newly.length) save();
+  var unlocked = ACHIEVEMENTS.filter(function(a){return !!state.achievements[a.id];}).length;
+  var head = document.getElementById("badgesHead");
+  if(head){
+    head.innerHTML = "🏅 成就徽章 <small>已解锁 "+unlocked+" / "+ACHIEVEMENTS.length+"</small>"
+      + '<span class="chev">'+(badgesOpen?"收起 ▴":"展开 ▾")+"</span>";
+    head.setAttribute("aria-expanded", badgesOpen?"true":"false");
+  }
+  var box = document.getElementById("badges");
+  if(box){
+    box.hidden = !badgesOpen;
+    box.innerHTML = ACHIEVEMENTS.map(function(a){
+      var rec = state.achievements[a.id];
+      var on = !!rec;
+      var desc = (a.hidden && !on) ? "？？？（隐藏成就，触发小彩蛋试试）" : a.desc;
+      var date = on ? '<div class="bdate">🗓 '+(rec.unlockedAt ? esc(rec.unlockedAt)+" 点亮" : "较早点亮")+"</div>" : "";
+      return '<div class="badge'+(on?"":" locked")+'"><span class="dot">'+(on?"★":"☆")+"</span>"
+        + '<span class="bmain"><span class="bname">'+esc(a.name)+"</span>"
+        + '<div class="bdesc">'+esc(desc)+"</div>"+date+"</span></div>";
+    }).join("");
+  }
+  if(newly.length){
+    var names = newly.map(function(a){return a.name;}).join("、");
+    setTimeout(function(){ toast("🏅 成就点亮："+names); }, 600);
+    var cheer = ACH_CHEERS[achCheerIdx % ACH_CHEERS.length]; achCheerIdx++;
+    setTimeout(function(){ say(cheer[0], cheer[1]+"（"+names+"）"); }, 3200);
+  }
 }
 function monthSums(m){
   var inc=0, exp=0;
@@ -1213,6 +1423,56 @@ function renderPeriodStats(){
   }).join("");
   document.getElementById("monthNote").innerHTML=label+"：收入 <b>"+fmt(d.inc)+"</b>，支出 <b>"+fmt(d.exp)+"</b>，结余 <b>"+fmt(d.net)+"</b>。";
 }
+/* v5.9 小结留言扩充：{span}=这个月/这半年/这一年，{rate}=结余率，{topCat}=最高分类 */
+var SUMMARY_MSGS = {
+  empty:[
+    ["otter","{span}账本还安安静静的。没关系，从第一笔开始就好，我陪你慢慢记。"],
+    ["raccoon","{span}还没开张呢，钱袋子伸了个懒腰，等你记第一笔。"],
+    ["owl","咕，{span}暂无记录。账本不催你，想记的时候我都在。"]
+  ],
+  high:[
+    ["crow","嘎！{span}结余率有 {rate}%，省下来的每一枚硬币都亮晶晶的，我都帮你收好了。"],
+    ["raccoon","{span}结余率 {rate}%！钱袋子鼓鼓的，浣熊的尾巴都翘起来了。"],
+    ["cat","结余率 {rate}%，{span}的账目相当体面，本猫很满意。"]
+  ],
+  surplus:[
+    ["raccoon","{span}有结余，钱袋子又鼓了一点点。浣熊的努力，大家都看在眼里啦。"],
+    ["otter","哗啦，{span}进账比支出多，小溪在慢慢变宽哦。"],
+    ["owl","咕，{span}有结余，账目健康，继续保持这个节奏。"]
+  ],
+  deficit:[
+    ["otter","{span}花得比进账多一点，没关系的。账记清楚了，心里就有数，接下来我们慢慢来。"],
+    ["raccoon","{span}钱袋子瘦了一点，但每一笔都记清楚了，这就很棒。"],
+    ["cat","{span}支出占了上风，不必自责，优雅地调整下个阶段就好。"]
+  ],
+  balanced:[
+    ["owl","咕，{span}收支刚好打平。账目清清楚楚，就是很好的开始。"],
+    ["crow","嘎，{span}收支平衡，每一枚硬币都各就各位。"],
+    ["otter","哗啦，{span}进出相抵，像小溪一样平稳流淌。"]
+  ],
+  topCat:[
+    ["cat","{span}的支出有一半以上在「{topCat}」。不是说不好，只是提醒你留意一下，优雅地花钱也要心里有数。"],
+    ["owl","咕，{span}「{topCat}」占了支出大头，心里有数就好，不必紧张。"],
+    ["crow","嘎，{span}的钱大多去了「{topCat}」，我都帮你盯着呢。"]
+  ]
+};
+function summaryMsg(d, span, seed){
+  var key;
+  if(d.count===0) key="empty";
+  else if(d.exp>0 && d.topCatAmt/d.exp>=0.5 && d.net>=0) key="topCat";
+  else if(d.net>0 && d.rate!==null && d.rate>=30) key="high";
+  else if(d.net>0) key="surplus";
+  else if(d.net<0) key="deficit";
+  else key="balanced";
+  var pool = SUMMARY_MSGS[key];
+  var h = 0, str = String(seed||span);
+  for(var i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) >>> 0;
+  var pick = pool[h % pool.length];
+  return [pick[0], pick[1].split("{span}").join(span)
+    .split("{rate}").join(d.rate===null?"—":d.rate)
+    .split("{topCat}").join(d.topCat||"—")];
+}
+
 function renderPeriodSummary(){
   var box=document.getElementById("monthSummary");
   if(!box) return;
@@ -1225,21 +1485,7 @@ function renderPeriodSummary(){
   var expDiff=round2(d.exp-pd.exp), netDiff=round2(d.net-pd.net);
   var interest=interestForMonths(p.months);
   box.className="card month-sum";
-  var msg;
-  if(d.count===0){
-    msg=["otter",label+"账本还安安静静的。没关系，从第一笔开始就好，我陪你慢慢记。"];
-  }else if(d.net>0 && d.rate!==null && d.rate>=30){
-    msg=["crow","嘎！"+span+"结余率有 "+d.rate+"%，省下来的每一枚硬币都亮晶晶的，我都帮你收好了。"];
-  }else if(d.net>0){
-    msg=["raccoon",span+"有结余，钱袋子又鼓了一点点。浣熊的努力，大家都看在眼里啦。"];
-  }else if(d.net<0){
-    msg=["otter",span+"花得比进账多一点，没关系的。账记清楚了，心里就有数，接下来我们慢慢来。"];
-  }else{
-    msg=["owl","咕，"+span+"收支刚好打平。账目清清楚楚，就是很好的开始。"];
-  }
-  if(d.count>0 && d.exp>0 && d.topCatAmt/d.exp>=0.5 && d.net>=0){
-    msg=["cat",span+"的支出有一半以上在「"+d.topCat+"」。不是说不好，只是提醒你留意一下，优雅地花钱也要心里有数。"];
-  }
+  var msg=summaryMsg(d, span, label);
   var member=ANIMALS.filter(function(x){return x.id===msg[0];})[0];
   var diffText=(pd.count>0||d.count>0)
     ? (expDiff>0?"比"+prevLabel+"多花 "+fmt(expDiff):expDiff<0?"比"+prevLabel+"少花 "+fmt(-expDiff):"和"+prevLabel+"支出持平")
@@ -1354,21 +1600,7 @@ function renderMonthSummary(){
     :mode==="monthend"?"快到月底啦，动物园的大家一起陪你盘一盘这个月。"
     :"这个月到目前为止的样子，月底还会有一份正式总结。";
   box.className="card month-sum"+(mode==="monthend"?" highlight":"");
-  var msg;
-  if(d.count===0){
-    msg=["otter","这个月账本还安安静静的。没关系，从第一笔开始就好，我陪你慢慢记。"];
-  }else if(d.net>0 && d.rate!==null && d.rate>=30){
-    msg=["crow","嘎！这个月结余率有 "+d.rate+"%，省下来的每一枚硬币都亮晶晶的，我都帮你收好了。"];
-  }else if(d.net>0){
-    msg=["raccoon","这个月有结余，钱袋子又鼓了一点点。浣熊的努力，大家都看在眼里啦。"];
-  }else if(d.net<0){
-    msg=["otter","这个月花得比进账多一点，没关系的。账记清楚了，心里就有数，下个月我们慢慢来。"];
-  }else{
-    msg=["owl","咕，这个月收支刚好打平。账目清清楚楚，就是很好的开始。"];
-  }
-  if(d.count>0 && d.exp>0 && d.topCatAmt/d.exp>=0.5 && d.net>=0){
-    msg=["cat","这个月的支出有一半以上在「"+d.topCat+"」。不是说不好，只是提醒你留意一下，优雅地花钱也要心里有数。"];
-  }
+  var msg=summaryMsg(d, "这个月", m);
   var member=ANIMALS.filter(function(x){return x.id===msg[0];})[0];
   var diffText=d.prevExp>0||d.exp>0
     ? (d.expDiff>0?"比上月多花 "+fmt(d.expDiff):d.expDiff<0?"比上月少花 "+fmt(-d.expDiff):"和上月支出持平")
@@ -1479,6 +1711,47 @@ var REACT_KIND = {
   account:[["raccoon","新账户开张，钱袋子多一个口袋！"],["otter","哗啦，新口袋准备装钱啦！"]],
   interest:[["owl","咕咕，利息已经帮你补算入账啦。"],["crow","嘎，利息小硬币又多啦。"]]
 };
+/* v5.9 台词扩充：记账反应轮换池加量 */
+[["expense","餐饮",[["crow","嘎，好吃的都记下来，快乐有据可查。"],["owl","咕，吃饱了才有力气记账，很好。"]]],
+ ["expense","购物",[["otter","哗啦，新东西陪你一起生活啦。"],["owl","咕，买得明白，记得到位。"]]],
+ ["expense","交通",[["raccoon","出门一趟，账也跟上啦。"],["cat","优雅出行，账目也不落下。"]]],
+ ["expense","住房",[["otter","哗啦，小窝暖暖的，账也稳稳的。"],["crow","嘎，窝的账我帮你守着。"]]],
+ ["expense","休闲娱乐",[["crow","嘎，快乐时光也是宝藏，记好啦。"],["owl","咕，劳逸结合，账本都赞成。"]]],
+ ["expense","医疗健康",[["cat","照顾好身体，是最优雅的投资。"],["crow","嘎，健康比硬币重要，这笔花得对。"]]],
+ ["expense","学习办公",[["raccoon","学新本事啦，钱袋子为你骄傲。"],["otter","哗啦，知识的小溪流进脑袋啦。"]]],
+ ["expense","宠物",[["owl","咕，小家伙的账记好了，它会懂你的好。"],["crow","嘎，给小伙伴花的钱，亮晶晶的。"]]],
+ ["expense","母婴",[["cat","小小的人儿，大大的爱，记好啦。"],["crow","嘎，宝宝的宝藏清单又更新啦。"]]],
+ ["expense","资金往来",[["otter","哗啦，往来清楚，情谊长久。"],["cat","人情账目，优雅地一笔勾销。"]]],
+ ["expense","保险理财",[["raccoon","给未来囤一份安心，浣熊懂你。"],["otter","哗啦，未雨绸缪，心里踏实。"]]],
+ ["expense","其他支出",[["cat","杂项也有它的体面，记好啦。"],["crow","嘎，再小的账也逃不过我的眼睛。"]]],
+ ["income","职业收入",[["owl","咕，劳动所得，入账完毕，辛苦啦。"],["cat","工资到账，优雅地犒劳一下自己吧。"]]],
+ ["income","经营收入",[["owl","咕，自己挣的钱，账本都跟着挺直腰板。"],["cat","副业开花，品味和收入一起涨。"]]],
+ ["income","保险理财",[["raccoon","钱生小钱，囤货的心都满足了。"],["otter","哗啦，收益像小溪，细水长流。"]]],
+ ["income","资金往来",[["crow","嘎，钱回来了，我的收藏又完整了。"],["cat","往来对齐，优雅收尾。"]]],
+ ["income","二手买卖",[["otter","哗啦，旧物去新家，钱来你家。"],["owl","咕，闲置变现，账目清爽。"]]],
+ ["income","好运收入",[["owl","咕，好运入账，记得把喜气分给大家。"],["cat","幸运降临，优雅地接住啦。"]]],
+ ["income","生活费",[["owl","咕，生活费入账，这个月稳稳的。"],["crow","嘎，被惦记的钱最亮晶晶。"]]],
+ ["income","其他收入",[["crow","嘎，意外之财也是宝藏，收好。"],["cat","进账啦，优雅地记一笔。"]]]
+].forEach(function(row){
+  var pool = REACT_CAT[row[0]][row[1]];
+  if(pool) row[2].forEach(function(x){ pool.push(x); });
+});
+[["咖啡",["raccoon","咖啡续命，账也续上啦。"]],["奶茶",["cat","甜甜的奶茶，优雅地喝完啦。"]],
+ ["火锅",["crow","嘎，火锅的热气里都是快乐。"]],["烧烤",["otter","哗啦，烤串滋滋响，账也记好啦。"]],
+ ["外卖",["cat","外卖到家，优雅地拆开吃吧。"]],["服饰鞋包",["crow","嘎，新衣服亮晶晶，我都看呆了。"]],
+ ["电影",["raccoon","电影看完啦，故事记在心里，账记在册上。"]],["游戏",["otter","哗啦，游戏时光快乐加倍。"]],
+ ["彩票中奖",["otter","哗啦啦，中奖啦！好运的浪花扑过来了！"]],["亲友红包",["owl","咕，红包入账，情谊也入账。"]],
+ ["宠物食品",["otter","哗啦，小家伙的饭碗满满的。"]],["书籍",["raccoon","新书到手，囤书和囤钱一样快乐。"]]
+].forEach(function(row){ if(REACT_SUB[row[0]]) REACT_SUB[row[0]].push(row[1]); });
+REACT_AMOUNT.bigExpense.push(["cat","大支出也要优雅，记清楚就不慌。"],["crow","嘎，大钱出门，我帮你目送它。"]);
+REACT_AMOUNT.smallExpense.push(["raccoon","小小一笔，记好啦，积少成多。"],["owl","咕，小额支出也入账，账目完整。"]);
+REACT_AMOUNT.bigIncome.push(["otter","哗啦啦，大浪来了，抱紧小贝壳庆祝！"],["cat","大笔进账，优雅地收下啦。"]);
+REACT_AMOUNT.smallIncome.push(["crow","嘎，小硬币也是宝藏，收好。"],["raccoon","小进账也开心，囤起来囤起来。"]);
+REACT_KIND.transfer.push(["raccoon","钱搬家啦，新口袋也要照顾好它。"],["cat","优雅地挪一挪，账目依然体面。"]);
+REACT_KIND.adjust.push(["cat","对齐啦，账本恢复优雅。"],["crow","嘎，调好了，每一枚硬币都在岗。"]);
+REACT_KIND.account.push(["crow","嘎，新账户开张，宝藏多一个藏身处！"],["owl","咕，新账户已登记，账房先生看着呢。"]);
+REACT_KIND.interest.push(["otter","哗啦，利息小溪又流进来一点。"],["raccoon","利息到账，囤钱的快乐加倍！"]);
+
 var reactIdx = {};
 function pickReact(key, pool){
   reactIdx[key]=(reactIdx[key]||0)+1;
@@ -1494,6 +1767,18 @@ function react(input){
       r=pickReact(input.type,REACT_KIND[input.type]);
     }else if(input.type==="income"||input.type==="expense"){
       var amt=Math.abs(Number(input.amount)||0);
+      var special=SPECIAL_AMOUNTS[amt.toFixed(2)];
+      var hourR=new Date().getHours();
+      if(special){
+        state.flags.specialAmt=true; save(); unlockEgg(); renderBadges();
+        r=special;
+      }else if(hourR<5){
+        unlockEgg();
+        r=pickReact("deepNight",DEEP_NIGHT_LINES);
+      }else if(hourR<7){
+        unlockEgg();
+        r=pickReact("dawn",DAWN_LINES);
+      }else{
       var catPool=(REACT_CAT[input.type]||{})[input.category]||[];
       var subPool=REACT_SUB[input.subcategory]||null;
       var pool2=(subPool||catPool).slice();
@@ -1502,6 +1787,7 @@ function react(input){
       if(input.type==="income" && amt>=5000) pool2=pool2.concat(REACT_AMOUNT.bigIncome);
       if(input.type==="income" && amt<=10) pool2=pool2.concat(REACT_AMOUNT.smallIncome);
       if(pool2.length) r=pickReact(input.type+"·"+input.category+"·"+(input.subcategory||""),pool2);
+      }
     }
   }
   if(r) setTimeout(function(){ say(r[0],r[1]); },350);
@@ -1688,6 +1974,7 @@ function openTxForm(id){
       state.flags=state.flags||{nightOwl:false,earlyBird:false,exported:false};
       if(hourNow>=22||hourNow<5) state.flags.nightOwl=true;
       if(hourNow<7) state.flags.earlyBird=true;
+      setTimeout(checkMilestone, 300);
     }
     save(); closeModal(); renderAll();
     toast(txDraft.id?"流水已更新，利息已重算":"记好啦："+TYPE_LABEL[rec.type]+" "+fmt(Math.abs(rec.amount)));
@@ -1707,7 +1994,9 @@ function download(name, content, mime){
 }
 function exportJSON(){
   state.flags=state.flags||{nightOwl:false,earlyBird:false,exported:false};
-  state.flags.exported=true; save(); renderBadges();
+  state.flags.exported=true;
+  state.flags.backupCount=(state.flags.backupCount||0)+1;
+  save(); renderBadges();
   download("zoo-ledger-backup-"+todayStr()+".json",
     JSON.stringify({app:"zoo-ledger",version:1,exportedAt:new Date().toISOString(),data:state},null,2),
     "application/json");
@@ -1743,8 +2032,8 @@ function importJSON(file){
 }
 
 /* ============ 要不要买 · 动物园决策所 ============ */
-/* 多层随机排列组合：裁决(6) × 成员(5) × 开场白(5) × 理由(8) × 附带条件(14)
-   × 收尾句(10) × 价格档台词(4) × 心动星级(5) = 3,360,000 种组合 */
+/* 多层随机排列组合：裁决(6) × 成员(5) × 开场白(8) × 理由(12) × 附带条件(20)
+   × 收尾句(16) × 价格档台词(6) × 心动星级(5) = 27,648,000 种组合 */
 var DECIDE_OPENINGS = {
   raccoon:[
     "洗洗小手，浣熊店主亲自来裁决啦！",
@@ -1918,6 +2207,39 @@ var DECIDE_CLOSINGS = [
   "散会啦，大家回去继续陪你记账。",
   "心动和理智握手言和，就是最好的结局。"
 ];
+/* v5.9 决策所台词扩充（每池等量增加，组合数公式自动更新） */
+DECIDE_OPENINGS.raccoon.push("钱袋子掂了掂，浣熊店主有话要说——","洗洗小手，开庭啦，这次我站快乐这边。","囤货雷达响了，听听我的裁决吧。");
+DECIDE_OPENINGS.otter.push("哗啦啦，游过来陪你纠结啦。","小爪子拍拍水面，答案浮出来了。","抱着贝壳想了想，我的意见是——");
+DECIDE_OPENINGS.cat.push("喵，品味顾问上线，裁决开始。","卷毛理顺了，心也理顺了，听好。","本猫眯起眼睛想了三秒，结论如下。");
+DECIDE_OPENINGS.crow.push("嘎！黑嘴巴一开，裁决就来。","收藏册翻到新的一页，听我说。","屋顶上吹了吹风，想清楚啦。");
+DECIDE_OPENINGS.owl.push("咕，账房先生翻开账本，裁决如下。","眉毛严肃三秒，心软的部分也算好了。","夜里想了一宿，答案是这个。");
+DECIDE_VERDICTS[0].reasons.push("喜欢就带回家，{item}在等你呢。","{price}换一份长久的开心，值。","动物园举手表决：{item}通过！","犹豫的尽头是后悔，买下{item}吧。");
+DECIDE_VERDICTS[1].reasons.push("{item}先收藏着，喜欢不急于一时。","钱袋子想陪你再走一段路，{item}下次见。","把{item}放进愿望清单，它会等你的。","省下{price}，快乐也不会少一分。");
+DECIDE_VERDICTS[2].reasons.push("三天后还想着{item}，就是它了。","给心动一个保质期检验，三天后见分晓。","先记在小本本上，三天后再开庭。","等三天，{item}不会跑，心动会更清楚。");
+DECIDE_VERDICTS[3].reasons.push("{item}等个活动价，快乐翻倍。","蹲折扣也是种乐趣，{price}能省则省。","把{item}放收藏夹，降价那天最香。","好价配好物，{item}值得等一等。");
+DECIDE_VERDICTS[4].reasons.push("先看看{item}的平替，说不定更香。","二手市场里也许有{item}的缘分款。","用现有的东西改造一下，替代{item}试试。","对比一圈再回来，{item}跑不掉。");
+DECIDE_VERDICTS[5].reasons.push("购物车睡一晚，明早再审{item}。","一晚冷静期，明早的你说了算。","今晚先梦里拥有{item}，明早再决定。","放一晚，{price}明天看可能就不一样了。");
+DECIDE_PRICE_TIERS[0].lines.push("价格先放一边，心动程度说了算。","没标价的快乐，先听听心里的声音。");
+DECIDE_PRICE_TIERS[1].lines.push("十块以内，快乐的门槛低低的。","这个价，买个好心情绰绰有余。");
+DECIDE_PRICE_TIERS[2].lines.push("一百以内，日常小确幸的价位。","钱袋子点头了，这个重量刚刚好。");
+DECIDE_PRICE_TIERS[3].lines.push("几百块，喜欢就好好用，用回本。","这个价位，值得认真喜欢一次。");
+DECIDE_PRICE_TIERS[4].lines.push("大几百，先确认它能陪你很久。","快四位数了，咱们多想一晚。");
+DECIDE_PRICE_TIERS[5].lines.push("四位数大决定，动物园全体坐直。","这个价格，要配得上长久的快乐。");
+DECIDE_CONDITIONS.push(
+  "附带小条件：执行前先夸夸自己一句。",
+  "附带小条件：给动物园的大家比个心。",
+  "附带小条件：把决定写下来，贴在看得见的地方。",
+  "附带小条件：先整理一下钱包或账户余额。",
+  "附带小条件：喝口水，深呼吸，再执行。",
+  "附带小条件：无论结果如何，今天都要好好吃饭。");
+DECIDE_CLOSINGS.push(
+  "裁决结束，浣熊的快乐最重要。",
+  "动物园的门永远为你开着，下次再来纠结。",
+  "钱袋子和心动握手言和，散会。",
+  "这一票投完了，剩下的交给时间。",
+  "愿你的每一次选择，都被温柔以待。",
+  "大家回去继续陪你记账啦。");
+
 function priceTierOf(price){
   if(price===null || price===undefined || isNaN(price)) return DECIDE_PRICE_TIERS[0];
   for(var i=1;i<DECIDE_PRICE_TIERS.length;i++){
@@ -2038,6 +2360,9 @@ function renderDecisions(){
       toast(d.status==="bought"?"记好啦：已经买下它了，记得记一笔账哦"
         :d.status==="dropped"?"记好啦：放弃也是一种选择，钱袋子松了口气"
         :"状态已恢复为还没决定");
+      if(d.status==="bought") decEggSay(DEC_BOUGHT_LINES);
+      else if(d.status==="dropped") decEggSay(DEC_DROPPED_LINES);
+      renderBadges();
     });
   });
   box.querySelectorAll("[data-dec-del]").forEach(function(b){
@@ -2094,6 +2419,11 @@ function runDecision(){
     renderDecisions();
     renderBadges();
     say(r.member.id, r.opening+"裁决是："+r.verdict.label+"！");
+    var hist=state.decisions||[], sameStreak=0, buyStreak=0;
+    for(var hi=0;hi<hist.length;hi++){ if(hist[hi].item===r.item) sameStreak++; else break; }
+    for(var hj=0;hj<hist.length;hj++){ if(hist[hj].verdictId==="buy") buyStreak++; else break; }
+    if(sameStreak>=3) setTimeout(function(){ decEggSay(DEC_STREAK_LINES); }, 2400);
+    else if(buyStreak>=3) setTimeout(function(){ decEggSay(DEC_BUY_STREAK_LINES); }, 2400);
     var vb=document.getElementById("verdictBox");
     if(vb && vb.scrollIntoView) vb.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
@@ -2209,9 +2539,23 @@ function init(){
   });
   document.querySelectorAll("[data-theme-btn]").forEach(function(b){
     b.addEventListener("click",function(){
-      state.theme=validTheme(b.dataset.themeBtn); save(); renderAll(); setThemePanel(false);
+      var prevTheme=state.theme;
+      state.theme=validTheme(b.dataset.themeBtn);
+      if(state.theme!==prevTheme){
+        state.flags.themeSwitchCount=(state.flags.themeSwitchCount||0)+1;
+        state.flags.themesUsed=state.flags.themesUsed||[];
+        if(state.flags.themesUsed.indexOf(state.theme)<0) state.flags.themesUsed.push(state.theme);
+      }
+      save(); renderAll(); setThemePanel(false);
+      if(state.theme!==prevTheme && THEME_LINES[state.theme]){
+        unlockEgg();
+        var tl=THEME_LINES[state.theme];
+        setTimeout(function(){ say(tl[0], tl[1]); }, 350);
+      }
     });
   });
+  var badgesHead=document.getElementById("badgesHead");
+  if(badgesHead) badgesHead.addEventListener("click",function(){ badgesOpen=!badgesOpen; renderBadges(); });
   document.getElementById("addAccountBtn").addEventListener("click",function(){ openAccountForm(); });
   document.getElementById("addTxBtn").addEventListener("click",function(){ openTxForm(); });
   document.getElementById("fabBtn").addEventListener("click",function(){ openTxForm(); });
@@ -2229,7 +2573,11 @@ function init(){
   document.getElementById("statMonth").addEventListener("change",renderStats);
   document.querySelectorAll("[data-stat-mode]").forEach(function(b){
     b.addEventListener("click",function(){
-      statMode=b.dataset.statMode; renderStats(); renderMonthSummary();
+      statMode=b.dataset.statMode;
+      if(statMode==="half") state.flags.statHalf=true;
+      if(statMode==="year") state.flags.statYear=true;
+      if(statMode!=="month") save();
+      renderStats(); renderMonthSummary(); renderBadges();
     });
   });
   ["statYear","statHalf"].forEach(function(id){
@@ -2253,8 +2601,18 @@ function init(){
   state.lastInterestSeen=round2(totalInterest); save();
   // 打开约 0.6 秒后，值班成员冒泡一句时段台词（利息报喜时不抢话）
   if(!interestReacted){
-    var slot=slotFor(new Date().getHours());
-    setTimeout(function(){ say(slot.member, dutyLine(slot)); },600);
+    var nowD=new Date(), fest0=festivalToday(nowD);
+    if(fest0){
+      unlockEgg();
+      setTimeout(function(){ say(fest0[0], fest0[1]); },600);
+    }else if(nowD.getHours()<5){
+      unlockEgg();
+      var deep=DEEP_NIGHT_LINES[nowD.getDate()%DEEP_NIGHT_LINES.length];
+      setTimeout(function(){ say(deep[0], deep[1]); },600);
+    }else{
+      var slot=slotFor(nowD.getHours());
+      setTimeout(function(){ say(slot.member, dutyLine(slot)); },600);
+    }
   }
 }
 init();
