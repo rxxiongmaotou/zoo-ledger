@@ -159,10 +159,11 @@ html[data-theme="night"] .greet b,html[data-theme="xmas"] .greet b,html[data-the
 @keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-14px) rotate(-2deg)}65%{transform:translateY(0)}82%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 .animal.hop svg{animation:hop .55s ease}
 @media (prefers-reduced-motion:reduce){.animal.hop svg{animation:none}.bubble{transition:none}}
-.badges-head{margin-top:16px;font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px;width:100%;background:none;border:none;padding:6px 2px;cursor:pointer;color:inherit;font-family:inherit;text-align:left}
+.badges-head{margin-top:16px;font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px;width:100%;background:none;border:none;padding:10px 2px;min-height:44px;cursor:pointer;color:inherit;font-family:inherit;text-align:left}
 .badges-head small{color:var(--muted);font-weight:700}
 .badges-head .chev{margin-left:auto;color:var(--muted);font-size:13px}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.badges[hidden]{display:none}
 @media(max-width:640px){.badges{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:360px){.badges{grid-template-columns:1fr}}
 .month-sum{margin-top:14px}
@@ -536,7 +537,7 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
     </div>
   </section>
   </div><!-- /page more -->
-<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.9</div>
+<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.10</div>
 </div>
 
 <div class="global-bubble" id="globalBubble" aria-live="polite"></div>
