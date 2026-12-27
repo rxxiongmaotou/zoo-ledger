@@ -43,6 +43,35 @@ html[data-theme="xmas"]{
   --accent:#e8b64c;--accent2:#c84b4b;--accent-ink:#3a2a05;--gold:#e8b64c;--green:#7fd6a4;--red:#ff9d9d;
   --line:#356354;--shadow:0 10px 28px rgba(0,0,0,.38);--input:#183a32;
 }
+html[data-theme="magic"]{
+  --bg:#241a3d;--bg2:#33245a;--card:#322452;--card2:#3d2c63;--ink:#f3ecff;--muted:#c9baf0;
+  --accent:#f2c14e;--accent2:#9b7ede;--accent-ink:#35260a;--gold:#f2c14e;--green:#7fd6a4;--red:#ff9db0;
+  --line:#55408a;--shadow:0 10px 28px rgba(0,0,0,.4);--input:#2a1f47;
+}
+html[data-theme="camp"]{
+  --bg:#16283a;--bg2:#1f3a52;--card:#213d57;--card2:#2a4a68;--ink:#eef6fb;--muted:#b3cddd;
+  --accent:#f2994a;--accent2:#5aa9a0;--accent-ink:#38200a;--gold:#f2b64f;--green:#7fd6a4;--red:#ff9d9d;
+  --line:#3a5d7d;--shadow:0 10px 28px rgba(0,0,0,.4);--input:#1b3349;
+}
+html[data-theme="ocean"]{
+  --bg:#0f3d56;--bg2:#175573;--card:#16506e;--card2:#1f6484;--ink:#eaf8fc;--muted:#add8e6;
+  --accent:#ffb84d;--accent2:#ff8fab;--accent-ink:#3a2605;--gold:#ffc95e;--green:#6fe0b0;--red:#ff9db0;
+  --line:#2e7595;--shadow:0 10px 28px rgba(0,0,0,.38);--input:#12455e;
+}
+html[data-theme="carnival"]{
+  --bg:#fff0f7;--bg2:#ffe0f0;--card:#fffdfb;--card2:#fff0f8;--ink:#5c2e4a;--muted:#a06a8a;
+  --accent:#e563a8;--accent2:#7fc8e8;--accent-ink:#fff;--gold:#f2b64f;--green:#4caf7d;--red:#e45d6f;
+  --line:#f6cfe2;--shadow:0 10px 28px rgba(214,90,160,.16);--input:#fff;
+}
+html[data-theme="mintchoco"]{
+  --bg:#eef0dc;--bg2:#d8e6c2;--card:#fffdf5;--card2:#e9ecd6;--ink:#3a2618;--muted:#6f6a52;
+  --accent:#6b4226;--accent2:#57c79b;--accent-ink:#fff6e8;--gold:#8a5a33;--green:#2e9e7b;--red:#c74e3a;
+  --line:#c4bd93;--shadow:0 10px 28px rgba(90,80,40,.20);--input:#fffdf7;
+}
+html[data-theme="mintchoco"] .hearts button.on{color:#1e8a66}
+/* 薄巧 50:50 分工：主按钮巧克力，选中态（分页/统计分段/主题格）薄荷 */
+html[data-theme="mintchoco"] .pagenav button.on,html[data-theme="mintchoco"] .stat-seg button.on,
+html[data-theme="mintchoco"] .theme-panel button.on{background:#1e8a66;border-color:#1e8a66;color:#fff}
 body{margin:0;font-family:ui-rounded,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
   background:
     radial-gradient(circle at 12% 4%,var(--bg2) 0 90px,transparent 91px),
@@ -58,9 +87,18 @@ button{cursor:pointer;min-height:40px}
 .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .brand{font-weight:800;font-size:15px;letter-spacing:.02em}
 .brand small{display:block;color:var(--muted);font-weight:600;font-size:12px;margin-top:2px}
-.themes{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:4px;box-shadow:var(--shadow);max-width:640px}
-.themes button{border:0;background:transparent;border-radius:999px;padding:6px 11px;font-weight:700;font-size:12.5px;color:var(--muted);min-height:36px}
-.themes button.on{background:var(--accent);color:var(--accent-ink)}
+.theme-picker{position:relative}
+.theme-toggle{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:800;font-size:13.5px;color:var(--ink);box-shadow:var(--shadow);min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.theme-toggle .chev{transition:transform .25s;color:var(--muted)}
+.theme-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.theme-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(430px,88vw);background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .22s,transform .22s}
+.theme-panel[hidden]{display:none}
+.theme-panel.open{opacity:1;transform:none}
+.theme-panel button{border:2px solid var(--line);background:var(--card2);border-radius:16px;padding:10px 6px;font-weight:700;font-size:12.5px;color:var(--ink);min-height:52px;line-height:1.35}
+.theme-panel button .tic{display:block;font-size:19px;margin-bottom:2px}
+.theme-panel button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+@media(max-width:480px){.theme-panel{grid-template-columns:repeat(3,1fr);width:min(340px,90vw)}.theme-panel button{font-size:11.5px;padding:8px 2px}}
+@media (prefers-reduced-motion:reduce){.theme-panel,.theme-toggle .chev{transition:none}}
 .hero{background:var(--card);border:2px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:20px 18px 14px;position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;left:0;right:0;top:0;height:14px;
   background:radial-gradient(circle at 10px -4px,transparent 11px,var(--accent2) 12px);background-size:26px 14px;opacity:.8}
@@ -71,23 +109,37 @@ button{cursor:pointer;min-height:40px}
 html[data-theme="pink"] .scene .sc-pink,html[data-theme="forest"] .scene .sc-forest,
 html[data-theme="night"] .scene .sc-night,html[data-theme="sakura"] .scene .sc-sakura,
 html[data-theme="beach"] .scene .sc-beach,html[data-theme="maple"] .scene .sc-maple,
-html[data-theme="xmas"] .scene .sc-xmas{display:block}
+html[data-theme="xmas"] .scene .sc-xmas,html[data-theme="magic"] .scene .sc-magic,
+html[data-theme="camp"] .scene .sc-camp,html[data-theme="ocean"] .scene .sc-ocean,
+html[data-theme="carnival"] .scene .sc-carnival,
+html[data-theme="mintchoco"] .scene .sc-mintchoco{display:block}
 .scene .fall{position:absolute;top:-14px;opacity:.85;animation:falldown linear infinite}
 .scene .petal{width:11px;height:8px;background:#f7a8bf;border-radius:80% 4px 80% 4px}
 .scene .leaf{width:11px;height:11px;background:#e08a3c;border-radius:2px 80% 2px 80%}
 .scene .snow{width:7px;height:7px;background:#fff;border-radius:50%}
+.scene .spark{width:6px;height:6px;background:#f2c14e;border-radius:50%;box-shadow:0 0 8px 2px rgba(242,193,78,.75)}
+.scene .firefly{width:6px;height:6px;background:#ffe9a3;border-radius:50%;box-shadow:0 0 9px 3px rgba(255,220,120,.7)}
+.scene .confetti{width:8px;height:5px;border-radius:2px}
+.scene .mintleaf{width:12px;height:8px;background:#3cb98a;border-radius:80% 4px 80% 4px}
+.scene .chocchip{width:7px;height:7px;background:#6b4226;border-radius:2px}
+.scene .rise{position:absolute;bottom:-16px;opacity:.8;animation:riseup linear infinite}
+.scene .bubbleup{width:10px;height:10px;border:2px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.18)}
 @keyframes falldown{0%{transform:translate(0,-16px) rotate(0)}100%{transform:translate(-46px,270px) rotate(320deg)}}
-@media (prefers-reduced-motion:reduce){.scene .fall{animation:none;display:none}}
+@keyframes riseup{0%{transform:translate(0,16px)}100%{transform:translate(26px,-270px)}}
+@media (prefers-reduced-motion:reduce){.scene .fall,.scene .rise{animation:none;display:none}}
 .outfit{display:none}
 html[data-theme="pink"] .outfit-pink,html[data-theme="forest"] .outfit-forest,
 html[data-theme="night"] .outfit-night,html[data-theme="sakura"] .outfit-sakura,
 html[data-theme="beach"] .outfit-beach,html[data-theme="maple"] .outfit-maple,
-html[data-theme="xmas"] .outfit-xmas{display:block}
+html[data-theme="xmas"] .outfit-xmas,html[data-theme="magic"] .outfit-magic,
+html[data-theme="camp"] .outfit-camp,html[data-theme="ocean"] .outfit-ocean,
+html[data-theme="carnival"] .outfit-carnival,
+html[data-theme="mintchoco"] .outfit-mintchoco{display:block}
 .hero h1{margin:8px 0 4px;font-size:clamp(24px,5vw,36px);line-height:1.2}
 .hero p{margin:0;color:var(--muted);line-height:1.6}
 .greet{margin-top:14px;background:color-mix(in srgb,var(--card2) 88%,transparent);border:2px dashed var(--line);border-radius:18px;padding:12px 14px;line-height:1.65}
 .greet b{color:var(--accent)}
-html[data-theme="night"] .greet b,html[data-theme="xmas"] .greet b{color:var(--gold)}
+html[data-theme="night"] .greet b,html[data-theme="xmas"] .greet b,html[data-theme="magic"] .greet b,html[data-theme="camp"] .greet b,html[data-theme="ocean"] .greet b{color:var(--gold)}
 .task{margin-top:6px;font-size:14px}
 .task .done{color:var(--green);font-weight:800}
 .zoo{display:flex;justify-content:space-between;gap:4px;margin-top:16px;flex-wrap:wrap}
@@ -120,7 +172,7 @@ html[data-theme="night"] .greet b,html[data-theme="xmas"] .greet b{color:var(--g
 .ms-cell .val{font-size:18px;font-weight:900;margin-top:2px;word-break:break-all}
 .ms-msg{margin-top:12px;background:var(--card2);border:2px dashed var(--line);border-radius:16px;padding:11px 14px;line-height:1.7}
 .ms-msg b{color:var(--accent)}
-html[data-theme="night"] .ms-msg b,html[data-theme="xmas"] .ms-msg b{color:var(--gold)}
+html[data-theme="night"] .ms-msg b,html[data-theme="xmas"] .ms-msg b,html[data-theme="magic"] .ms-msg b,html[data-theme="camp"] .ms-msg b,html[data-theme="ocean"] .ms-msg b{color:var(--gold)}
 @media(max-width:820px){.ms-grid{grid-template-columns:1fr 1fr}}
 .badge{display:flex;align-items:center;gap:6px;background:var(--card2);border:2px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
 .badge.locked{opacity:.45;filter:grayscale(.7)}
@@ -164,6 +216,15 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent2);border-
 .tx .ops{display:flex;gap:4px}
 .iconbtn{border:2px solid var(--line);background:var(--card2);border-radius:12px;width:40px;height:40px;font-size:15px;padding:0}
 .stats-grid{grid-template-columns:1fr 1fr}
+.stat-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stat-seg{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+.stat-seg button{border:2px solid var(--line);background:var(--card2);border-radius:999px;font-weight:800;padding:8px 16px;min-height:44px;color:var(--muted)}
+.stat-seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stat-controls select,.stat-controls input{width:auto}
+.period-overview{margin-top:14px}
+.chart-wrap{overflow-x:auto;padding-bottom:2px}
+.chart.wide{min-width:520px}
+@media(max-width:480px){.stat-seg button{padding:8px 12px}.stat-controls select,.stat-controls input{flex:1}}
 .catrow{border-bottom:1.5px dashed var(--line);padding:9px 0}
 .catrow:last-child{border-bottom:0}
 .cathead{display:flex;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:2px 0;text-align:left;font-weight:800;min-height:36px}
@@ -203,7 +264,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--accent2);border-
 .err{color:var(--red);font-weight:700;font-size:13.5px;min-height:20px}
 .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);
   background:var(--ink);color:var(--bg);border-radius:999px;padding:11px 20px;font-weight:800;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center}
-html[data-theme="night"] .toast,html[data-theme="xmas"] .toast{background:var(--gold);color:#3a2c07}
+html[data-theme="night"] .toast,html[data-theme="xmas"] .toast,html[data-theme="magic"] .toast,html[data-theme="camp"] .toast,html[data-theme="ocean"] .toast{background:var(--gold);color:#3a2c07}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .fab{position:fixed;right:18px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;
   border:0;border-radius:999px;padding:14px 22px;font-weight:900;font-size:16px;background:var(--accent);color:var(--accent-ink);box-shadow:0 12px 26px rgba(0,0,0,.22)}
@@ -216,7 +277,7 @@ html[data-theme="night"] .toast,html[data-theme="xmas"] .toast{background:var(--
 .hearts{display:flex;gap:2px;align-items:center;min-height:44px}
 .hearts button{border:0;background:none;font-size:26px;line-height:1;padding:4px 3px;color:var(--line);min-height:40px}
 .hearts button.on{color:var(--accent)}
-html[data-theme="night"] .hearts button.on,html[data-theme="xmas"] .hearts button.on{color:var(--gold)}
+html[data-theme="night"] .hearts button.on,html[data-theme="xmas"] .hearts button.on,html[data-theme="magic"] .hearts button.on,html[data-theme="camp"] .hearts button.on,html[data-theme="ocean"] .hearts button.on{color:var(--gold)}
 .decide .hintline{color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.6}
 .animal.spot svg{transform:scale(1.14);filter:drop-shadow(0 0 10px var(--gold))}
 .animal svg{transition:transform .15s}
@@ -270,7 +331,7 @@ html[data-theme="night"] .hearts button.on,html[data-theme="xmas"] .hearts butto
   box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:min(92vw,480px);text-align:center}
 .global-bubble.show{opacity:1;transform:translate(-50%,0)}
 .global-bubble b{color:var(--accent)}
-html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble b{color:var(--gold)}
+html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble b,html[data-theme="magic"] .global-bubble b,html[data-theme="camp"] .global-bubble b,html[data-theme="ocean"] .global-bubble b{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.global-bubble{transition:none}}
 </style>
 </head>
@@ -278,14 +339,22 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
 <div class="wrap">
   <div class="topbar">
     <div class="brand">动物园蛋糕店账本<small>GitHub Pages 本地版 · 数据只存在这个浏览器里</small></div>
-    <div class="themes" role="group" aria-label="切换主题">
-      <button type="button" data-theme-btn="pink">🍰 粉色蛋糕店</button>
-      <button type="button" data-theme-btn="forest">🌲 奶油森林</button>
-      <button type="button" data-theme-btn="night">🌙 夜晚小鸮</button>
-      <button type="button" data-theme-btn="sakura">🌸 樱花春日</button>
-      <button type="button" data-theme-btn="beach">🏖️ 海边夏日</button>
-      <button type="button" data-theme-btn="maple">🍁 秋日枫林</button>
-      <button type="button" data-theme-btn="xmas">🎄 雪夜圣诞</button>
+    <div class="theme-picker">
+      <button type="button" class="theme-toggle" id="themeToggle" aria-expanded="false" aria-haspopup="true" aria-controls="themePanel">🎨 主题：<span id="themeCurrent">🍰 粉色蛋糕店</span><span class="chev" aria-hidden="true">▾</span></button>
+      <div class="theme-panel" id="themePanel" role="group" aria-label="切换主题" hidden>
+        <button type="button" data-theme-btn="pink"><span class="tic">🍰</span>粉色蛋糕店</button>
+        <button type="button" data-theme-btn="forest"><span class="tic">🌲</span>奶油森林</button>
+        <button type="button" data-theme-btn="night"><span class="tic">🌙</span>夜晚小鸮</button>
+        <button type="button" data-theme-btn="sakura"><span class="tic">🌸</span>樱花春日</button>
+        <button type="button" data-theme-btn="beach"><span class="tic">🏖️</span>海边夏日</button>
+        <button type="button" data-theme-btn="maple"><span class="tic">🍁</span>秋日枫林</button>
+        <button type="button" data-theme-btn="xmas"><span class="tic">🎄</span>雪夜圣诞</button>
+        <button type="button" data-theme-btn="magic"><span class="tic">🔮</span>魔法学院</button>
+        <button type="button" data-theme-btn="camp"><span class="tic">⛺</span>星空露营</button>
+        <button type="button" data-theme-btn="ocean"><span class="tic">🪸</span>海底世界</button>
+        <button type="button" data-theme-btn="carnival"><span class="tic">🎡</span>糖果游乐园</button>
+        <button type="button" data-theme-btn="mintchoco"><span class="tic">🍫</span>薄巧冰淇淋</button>
+      </div>
     </div>
   </div>
 
@@ -308,6 +377,11 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
       <div class="sc sc-beach"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice"><circle cx="96" cy="48" r="30" fill="#f6cf6b"/><g stroke="#f6cf6b" stroke-width="5" stroke-linecap="round"><path d="M96 4 v12 M52 48 h-12 M140 48 h12 M64 16 l8 9 M128 16 l-8 9"/></g><path d="M0 168 Q100 148 200 168 T400 168 T600 168 T800 168 L800 240 L0 240Z" fill="#8fd4de"/><path d="M0 196 Q120 178 240 196 T480 196 T720 196 T960 196 L800 240 L0 240Z" fill="#f6e3b8"/><g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"><path d="M60 176 q18-10 36 0"/><path d="M330 182 q18-10 36 0"/><path d="M600 174 q18-10 36 0"/></g><g><path d="M664 196 L700 118" stroke="#8a5a3b" stroke-width="6" stroke-linecap="round"/><path d="M612 128 Q700 66 788 128 Q744 108 700 128 Q656 108 612 128Z" fill="#ef6f9c"/><path d="M656 108 Q700 84 744 108 Q722 96 700 108 Q678 96 656 108Z" fill="#fff"/></g><g><path d="M128 220 q12-14 24 0 q-12 8-24 0Z" fill="#f7b8cb"/><circle cx="520" cy="226" r="6" fill="#f2b64f"/></g></svg></div>
       <div class="sc sc-maple"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice"><ellipse cx="400" cy="264" rx="530" ry="84" fill="#eecfa4"/><path d="M38 240 Q34 156 56 104" stroke="#7a4a2c" stroke-width="13" fill="none" stroke-linecap="round"/><g fill="#e08a3c"><circle cx="74" cy="80" r="50"/><circle cx="128" cy="102" r="36"/><circle cx="26" cy="110" r="32"/></g><g fill="#c74e3a"><circle cx="96" cy="60" r="26"/><circle cx="44" cy="94" r="20"/></g><path d="M764 240 Q768 162 746 112" stroke="#7a4a2c" stroke-width="13" fill="none" stroke-linecap="round"/><g fill="#d9732f"><circle cx="730" cy="88" r="46"/><circle cx="682" cy="110" r="33"/><circle cx="778" cy="116" r="29"/></g><g fill="#e8a33d"><circle cx="712" cy="68" r="23"/></g><g><ellipse cx="176" cy="216" rx="24" ry="19" fill="#e07b2a"/><path d="M176 198 q2-10 10-12" stroke="#5d7a3a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M162 200 q-6 16 0 32 M190 200 q6 16 0 32" stroke="#c25e1c" stroke-width="3" fill="none"/></g><g fill="#e08a3c" opacity=".8"><ellipse cx="330" cy="228" rx="10" ry="4"/><ellipse cx="560" cy="220" rx="9" ry="4"/></g></svg><i class="fall leaf" style="left:10%;animation-duration:10s;animation-delay:-2s"></i><i class="fall leaf" style="left:26%;animation-duration:12s;animation-delay:-6s"></i><i class="fall leaf" style="left:44%;animation-duration:9s;animation-delay:-4s"></i><i class="fall leaf" style="left:62%;animation-duration:11s;animation-delay:-1s"></i><i class="fall leaf" style="left:78%;animation-duration:10s;animation-delay:-7s"></i><i class="fall leaf" style="left:90%;animation-duration:12s;animation-delay:-3s"></i></div>
       <div class="sc sc-xmas"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice"><ellipse cx="400" cy="266" rx="540" ry="86" fill="#eef6f2"/><g fill="#fff"><circle cx="120" cy="36" r="2.6"/><circle cx="300" cy="24" r="2.2"/><circle cx="520" cy="40" r="2.6"/><circle cx="700" cy="28" r="2.2"/></g><g><path d="M74 44 L118 128 L30 128Z" fill="#2e6b4f"/><path d="M74 88 L128 178 L20 178Z" fill="#35795a"/><rect x="64" y="176" width="20" height="26" fill="#7a4a2c"/><path d="M74 30 l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1Z" fill="#f2c14e"/><g><circle cx="58" cy="112" r="5" fill="#e45d6f"/><circle cx="92" cy="130" r="5" fill="#f2c14e"/><circle cx="66" cy="152" r="5" fill="#7fc8bc"/><circle cx="96" cy="162" r="4.4" fill="#ef6f9c"/></g></g><g><path d="M728 58 L766 132 L690 132Z" fill="#2e6b4f"/><path d="M728 98 L776 180 L680 180Z" fill="#35795a"/><rect x="719" y="178" width="18" height="24" fill="#7a4a2c"/><g><circle cx="714" cy="122" r="4.6" fill="#f2c14e"/><circle cx="744" cy="142" r="4.6" fill="#e45d6f"/><circle cx="722" cy="160" r="4.2" fill="#7fc8bc"/></g></g><path d="M140 30 Q400 92 660 30" stroke="#9fc4ae" stroke-width="3" fill="none"/><g><circle cx="220" cy="52" r="6" fill="#e45d6f"/><circle cx="320" cy="64" r="6" fill="#f2c14e"/><circle cx="420" cy="66" r="6" fill="#7fc8bc"/><circle cx="520" cy="56" r="6" fill="#ef6f9c"/></g><g><rect x="168" y="202" width="34" height="28" rx="4" fill="#c84b4b"/><path d="M185 202 v28 M168 212 h34" stroke="#f2c14e" stroke-width="5"/></g><g><rect x="604" y="206" width="30" height="25" rx="4" fill="#35795a"/><path d="M619 206 v25 M604 215 h30" stroke="#e45d6f" stroke-width="5"/></g></svg><i class="fall snow" style="left:6%;animation-duration:8s;animation-delay:-1s"></i><i class="fall snow" style="left:16%;animation-duration:10s;animation-delay:-5s"></i><i class="fall snow" style="left:28%;animation-duration:7s;animation-delay:-3s"></i><i class="fall snow" style="left:40%;animation-duration:9s;animation-delay:-6s"></i><i class="fall snow" style="left:52%;animation-duration:8s;animation-delay:-2s"></i><i class="fall snow" style="left:64%;animation-duration:10s;animation-delay:-4s"></i><i class="fall snow" style="left:76%;animation-duration:7s;animation-delay:-7s"></i><i class="fall snow" style="left:88%;animation-duration:9s;animation-delay:-3s"></i><i class="fall snow" style="left:95%;animation-duration:8s;animation-delay:-5s"></i></div>
+      <div class="sc sc-magic"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice"><ellipse cx="400" cy="268" rx="540" ry="84" fill="#2e2150"/><g fill="#f6e7a8"><circle cx="150" cy="34" r="2.8"/><circle cx="300" cy="22" r="2.2"/><circle cx="470" cy="40" r="2.8"/><circle cx="600" cy="26" r="2.2"/><circle cx="240" cy="70" r="2"/><circle cx="540" cy="78" r="2"/></g><path d="M706 26 a30 30 0 1 0 20 52 a24 24 0 1 1-20-52Z" fill="#f6e7a8"/><g><rect x="34" y="104" width="52" height="104" rx="6" fill="#4a3673"/><rect x="92" y="76" width="44" height="132" rx="6" fill="#55408a"/><path d="M26 108 L60 52 L94 108Z" fill="#33245a"/><path d="M84 80 L114 22 L144 80Z" fill="#3d2c63"/><circle cx="114" cy="18" r="6" fill="#f2c14e"/><g fill="#f2c14e"><rect x="52" y="128" width="14" height="20" rx="7"/><rect x="106" y="104" width="14" height="20" rx="7"/><rect x="106" y="146" width="14" height="20" rx="7"/></g><path d="M96 208 v-34 a18 18 0 0 1 36 0 v34Z" fill="#241a3d"/></g><g><rect x="676" y="118" width="46" height="92" rx="6" fill="#4a3673"/><path d="M668 122 L699 68 L730 122Z" fill="#33245a"/><circle cx="699" cy="62" r="5.4" fill="#f2c14e"/><rect x="692" y="142" width="14" height="20" rx="7" fill="#f2c14e"/></g><g><rect x="196" y="88" width="34" height="24" rx="4" fill="#9b7ede" transform="rotate(-14 213 100)"/><rect x="200" y="92" width="26" height="16" rx="3" fill="#f3ecff" transform="rotate(-14 213 100)"/><rect x="574" y="104" width="30" height="22" rx="4" fill="#e5638c" transform="rotate(12 589 115)"/><rect x="578" y="108" width="22" height="14" rx="3" fill="#fff0f4" transform="rotate(12 589 115)"/></g><g fill="#f2c14e"><path d="M262 140 l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4Z"/><path d="M512 132 l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></g></svg><i class="fall spark" style="left:18%;animation-duration:9s;animation-delay:-2s"></i><i class="fall spark" style="left:34%;animation-duration:11s;animation-delay:-6s"></i><i class="fall spark" style="left:50%;animation-duration:8s;animation-delay:-4s"></i><i class="fall spark" style="left:66%;animation-duration:10s;animation-delay:-1s"></i><i class="fall spark" style="left:82%;animation-duration:9s;animation-delay:-5s"></i></div>
+      <div class="sc sc-camp"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice"><ellipse cx="400" cy="266" rx="540" ry="86" fill="#1d3a4a"/><g fill="#dfeef7"><circle cx="120" cy="30" r="2.4"/><circle cx="260" cy="18" r="2"/><circle cx="400" cy="34" r="2.6"/><circle cx="540" cy="20" r="2"/><circle cx="660" cy="44" r="2.4"/><circle cx="200" cy="58" r="1.8"/><circle cx="470" cy="64" r="1.8"/><circle cx="610" cy="80" r="1.8"/></g><path d="M180 84 Q400 6 640 66" stroke="#9fc6dd" stroke-width="16" fill="none" opacity=".28" stroke-linecap="round"/><path d="M96 24 a24 24 0 1 0 16 42 a19 19 0 1 1-16-42Z" fill="#f6e7a8"/><g fill="#1f4a44"><path d="M40 208 L74 108 L108 208Z"/><path d="M56 150 L74 96 L92 150Z" fill="#276356"/><path d="M690 210 L726 102 L762 210Z"/><path d="M708 148 L726 92 L744 148Z" fill="#276356"/></g><g><path d="M118 212 L182 128 L246 212Z" fill="#e8873a"/><path d="M156 212 L182 162 L208 212Z" fill="#7a3b16"/><path d="M118 212 L182 128 L196 212Z" fill="#f2994a" opacity=".65"/></g><g><path d="M596 222 l56-12 M652 222 l-56-12" stroke="#7a4a2c" stroke-width="9" stroke-linecap="round"/><path d="M624 168 q20 26 8 48 q-8 14-22 4 q-14-10-6-30 q4-12 12-16 q-2 10 4 14 q2-12 4-20Z" fill="#f2994a"/><path d="M622 190 q12 14 5 27 q-6 9-14 2 q-8-7-3-18 q3-8 7-10 q-1 7 3 9 q1-6 2-10Z" fill="#f6cf6b"/></g><g fill="#f6cf6b"><circle cx="330" cy="206" r="3"/><circle cx="470" cy="216" r="3"/><circle cx="400" cy="224" r="2.6"/></g></svg><i class="fall firefly" style="left:24%;animation-duration:12s;animation-delay:-3s"></i><i class="fall firefly" style="left:44%;animation-duration:14s;animation-delay:-8s"></i><i class="fall firefly" style="left:60%;animation-duration:11s;animation-delay:-5s"></i><i class="fall firefly" style="left:76%;animation-duration:13s;animation-delay:-2s"></i></div>
+      <div class="sc sc-ocean"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice"><path d="M0 196 Q140 178 280 196 T560 196 T840 196 L800 240 L0 240Z" fill="#e8d9ae"/><g stroke="#ff8fab" stroke-width="9" fill="none" stroke-linecap="round"><path d="M54 216 v-52 M54 188 q-20-6-24-28 M54 176 q18-8 20-30"/><path d="M742 218 v-48 M742 192 q20-6 24-26 M742 180 q-18-8-20-28"/></g><g stroke="#3fae7c" stroke-width="7" fill="none" stroke-linecap="round"><path d="M118 222 q-12-34 2-62 q12-24 2-48"/><path d="M680 224 q12-32-2-58 q-12-22-2-44"/></g><g><ellipse cx="196" cy="86" rx="24" ry="13" fill="#ffb84d"/><path d="M218 86 l20-13 v26Z" fill="#f2994a"/><circle cx="186" cy="82" r="3.4" fill="#274b54"/></g><g><ellipse cx="606" cy="66" rx="19" ry="10.5" fill="#ff8fab"/><path d="M588 66 l-16-10 v20Z" fill="#e5638c"/><circle cx="614" cy="63" r="2.8" fill="#274b54"/></g><g><ellipse cx="470" cy="110" rx="15" ry="8.5" fill="#7fc8e8"/><path d="M484 110 l13-8 v16Z" fill="#4a9ec4"/><circle cx="463" cy="107" r="2.4" fill="#274b54"/></g><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.4"><circle cx="150" cy="140" r="7"/><circle cx="166" cy="116" r="5"/><circle cx="646" cy="128" r="6"/><circle cx="630" cy="104" r="4.4"/><circle cx="380" cy="70" r="5"/></g><g><path d="M300 224 l4.6 9.4 10.4 1.4-7.6 7.2 2 10.2-9.4-5-9.4 5 2-10.2-7.6-7.2 10.4-1.4Z" fill="#ffb84d" transform="translate(-14,-26) scale(.9)"/><path d="M520 220 q12-14 24 0 q-12 8-24 0Z" fill="#f7b8cb"/></g></svg><i class="rise bubbleup" style="left:14%;animation-duration:9s;animation-delay:-2s"></i><i class="rise bubbleup" style="left:30%;animation-duration:11s;animation-delay:-6s"></i><i class="rise bubbleup" style="left:48%;animation-duration:8s;animation-delay:-4s"></i><i class="rise bubbleup" style="left:64%;animation-duration:10s;animation-delay:-1s"></i><i class="rise bubbleup" style="left:82%;animation-duration:9s;animation-delay:-5s"></i></div>
+      <div class="sc sc-carnival"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice"><ellipse cx="400" cy="266" rx="540" ry="86" fill="#fbd9ec"/><g><circle cx="108" cy="104" r="72" fill="none" stroke="#e563a8" stroke-width="6"/><circle cx="108" cy="104" r="9" fill="#f2b64f"/><g stroke="#f0a8cf" stroke-width="4"><path d="M108 32 v144 M36 104 h144 M57 53 l102 102 M159 53 L57 155"/></g><g><rect x="96" y="22" width="24" height="18" rx="6" fill="#7fc8e8"/><rect x="96" y="168" width="24" height="18" rx="6" fill="#ffb84d"/><rect x="24" y="95" width="24" height="18" rx="6" fill="#93d8a8"/><rect x="168" y="95" width="24" height="18" rx="6" fill="#f7b8cb"/><rect x="45" y="44" width="22" height="17" rx="6" fill="#ffb84d"/><rect x="149" y="44" width="22" height="17" rx="6" fill="#93d8a8"/></g><path d="M84 240 L108 112 L132 240" stroke="#c24e8c" stroke-width="7" fill="none" stroke-linecap="round"/></g><g><path d="M612 118 Q692 52 772 118 Q732 98 692 118 Q652 98 612 118Z" fill="#e563a8"/><path d="M648 96 Q692 68 736 96 Q714 84 692 96 Q670 84 648 96Z" fill="#fff"/><rect x="688" y="112" width="8" height="104" fill="#c24e8c"/><circle cx="692" cy="56" r="8" fill="#f2b64f"/><g><rect x="628" y="196" width="26" height="20" rx="8" fill="#7fc8e8"/><rect x="730" y="196" width="26" height="20" rx="8" fill="#ffb84d"/></g></g><path d="M220 30 Q400 82 580 30" stroke="#f0a8cf" stroke-width="3" fill="none"/><g><path d="M292 48 l11 18 l11-18Z" fill="#7fc8e8"/><path d="M388 56 l11 18 l11-18Z" fill="#ffb84d"/><path d="M484 48 l11 18 l11-18Z" fill="#93d8a8"/></g><g><ellipse cx="262" cy="128" rx="17" ry="21" fill="#ef6f9c"/><path d="M262 149 q-4 14 3 24" stroke="#c24e8c" stroke-width="2.6" fill="none"/><ellipse cx="540" cy="118" rx="15" ry="19" fill="#7fc8e8"/><path d="M540 137 q4 14-3 24" stroke="#4a9ec4" stroke-width="2.6" fill="none"/></g><g><circle cx="340" cy="214" r="11" fill="#fff"/><path d="M332 206 a11 11 0 0 1 16 8 M330 216 a11 11 0 0 0 18 6" stroke="#ef6f9c" stroke-width="4" fill="none"/></g></svg><i class="fall confetti" style="left:16%;background:#ef6f9c;animation-duration:9s;animation-delay:-2s"></i><i class="fall confetti" style="left:32%;background:#7fc8e8;animation-duration:11s;animation-delay:-6s"></i><i class="fall confetti" style="left:48%;background:#f2b64f;animation-duration:8s;animation-delay:-4s"></i><i class="fall confetti" style="left:64%;background:#93d8a8;animation-duration:10s;animation-delay:-1s"></i><i class="fall confetti" style="left:80%;background:#e563a8;animation-duration:9s;animation-delay:-5s"></i></div>
+      <div class="sc sc-mintchoco"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice"><rect y="198" width="800" height="42" fill="#fff6e8"/><g fill="#a9713f" opacity=".45"><rect x="0" y="198" width="26" height="42"/><rect x="52" y="198" width="26" height="42"/><rect x="104" y="198" width="26" height="42"/><rect x="156" y="198" width="26" height="42"/><rect x="208" y="198" width="26" height="42"/><rect x="260" y="198" width="26" height="42"/><rect x="312" y="198" width="26" height="42"/><rect x="364" y="198" width="26" height="42"/><rect x="416" y="198" width="26" height="42"/><rect x="468" y="198" width="26" height="42"/><rect x="520" y="198" width="26" height="42"/><rect x="572" y="198" width="26" height="42"/><rect x="624" y="198" width="26" height="42"/><rect x="676" y="198" width="26" height="42"/><rect x="728" y="198" width="26" height="42"/><rect x="780" y="198" width="26" height="42"/></g><g fill="#57c79b" opacity=".42"><rect y="208" width="800" height="11"/><rect y="226" width="800" height="11"/></g><path d="M0 198 Q100 186 200 198 T400 198 L400 206 Q300 194 200 206 T0 206Z" fill="#6b4226"/><path d="M400 198 Q500 186 600 198 T800 198 L800 206 Q700 194 600 206 T400 206Z" fill="#3cb98a"/><g><path d="M50 150 L84 228 L118 150Z" fill="#d99a55"/><path d="M58 170 L110 170 M66 192 L102 192 M74 212 L94 212 M64 152 L94 220 M104 152 L74 220" stroke="#b97e1e" stroke-width="3.4" fill="none"/><circle cx="84" cy="130" r="38" fill="#9fe0c3"/><circle cx="54" cy="144" r="16" fill="#9fe0c3"/><circle cx="114" cy="144" r="16" fill="#9fe0c3"/><g fill="#54331c"><circle cx="68" cy="128" r="4"/><circle cx="98" cy="134" r="4.2"/><circle cx="84" cy="146" r="3.4"/><circle cx="106" cy="120" r="3"/></g><circle cx="84" cy="90" r="38" fill="#6b4226"/><circle cx="54" cy="104" r="16" fill="#6b4226"/><circle cx="114" cy="104" r="16" fill="#6b4226"/><path d="M48 96 Q58 118 68 100 Q78 122 88 102 Q98 120 108 100 Q116 112 120 96 L120 86 Q84 66 48 86Z" fill="#54331c"/><g fill="#9fe0c3"><circle cx="66" cy="84" r="3.8"/><circle cx="96" cy="78" r="4"/><circle cx="84" cy="98" r="3.4"/><circle cx="108" cy="90" r="3"/></g><g transform="translate(100 42) rotate(-18) scale(1.1)"><path d="M0 0 Q9-11 20-9 Q18 3 6 7 Q0 5 0 0Z" fill="#3cb98a" opacity=".92"/></g><circle cx="74" cy="46" r="8" fill="#d9554a"/><circle cx="71" cy="43" r="2.6" fill="#ffb3a3"/></g><g fill="#54331c"><rect x="252" y="118" width="13" height="13" rx="3" transform="rotate(18 258 124)"/><rect x="396" y="90" width="13" height="13" rx="3" transform="rotate(26 402 96)"/><rect x="322" y="156" width="13" height="13" rx="3" transform="rotate(-22 328 162)"/><rect x="468" y="148" width="13" height="13" rx="3" transform="rotate(16 474 154)"/></g><g transform="translate(300 106) rotate(-20) scale(1)"><path d="M0 0 Q9-11 20-9 Q18 3 6 7 Q0 5 0 0Z" fill="#3cb98a" opacity=".92"/></g><g transform="translate(540 110) rotate(14) scale(1)"><path d="M0 0 Q9-11 20-9 Q18 3 6 7 Q0 5 0 0Z" fill="#3cb98a" opacity=".92"/></g><g transform="translate(430 168) rotate(-12) scale(1)"><path d="M0 0 Q9-11 20-9 Q18 3 6 7 Q0 5 0 0Z" fill="#3cb98a" opacity=".92"/></g><g transform="rotate(9 730 154)"><rect x="688" y="102" width="84" height="104" rx="12" fill="#54331c"/><rect x="698" y="112" width="18" height="17" rx="4" fill="#6b4226"/><rect x="722" y="112" width="18" height="17" rx="4" fill="#6b4226"/><rect x="746" y="112" width="18" height="17" rx="4" fill="#6b4226"/><rect x="698" y="135" width="18" height="17" rx="4" fill="#6b4226"/><rect x="722" y="135" width="18" height="17" rx="4" fill="#6b4226"/><rect x="746" y="135" width="18" height="17" rx="4" fill="#6b4226"/><rect x="698" y="158" width="18" height="17" rx="4" fill="#6b4226"/><rect x="722" y="158" width="18" height="17" rx="4" fill="#6b4226"/><rect x="746" y="158" width="18" height="17" rx="4" fill="#6b4226"/><rect x="698" y="181" width="18" height="17" rx="4" fill="#6b4226"/><rect x="722" y="181" width="18" height="17" rx="4" fill="#6b4226"/><rect x="746" y="181" width="18" height="17" rx="4" fill="#6b4226"/></g><g><path d="M572 198 L588 150 h56 l16 48Z" fill="#fff6e8" stroke="#c4bd93" stroke-width="4"/><circle cx="616" cy="128" r="34" fill="#9fe0c3"/><circle cx="590" cy="142" r="16" fill="#9fe0c3"/><circle cx="642" cy="142" r="16" fill="#9fe0c3"/><path d="M586 120 Q596 140 606 124 Q616 144 628 124 Q638 138 646 120 L646 112 Q616 94 586 112Z" fill="#6b4226"/><g fill="#54331c"><circle cx="604" cy="132" r="3.6"/><circle cx="628" cy="138" r="4"/><circle cx="616" cy="148" r="3.2"/></g><g transform="translate(630 86) rotate(-14) scale(1)"><path d="M0 0 Q9-11 20-9 Q18 3 6 7 Q0 5 0 0Z" fill="#3cb98a" opacity=".92"/></g></g><path d="M200 26 Q400 78 600 26" stroke="#a9713f" stroke-width="3" fill="none"/><path d="M252 42 l12 20 l12-20Z" fill="#6b4226"/><path d="M332 52 l12 20 l12-20Z" fill="#3cb98a"/><path d="M412 55 l12 20 l12-20Z" fill="#fff3df"/><path d="M492 50 l12 20 l12-20Z" fill="#6b4226"/><path d="M562 38 l12 20 l12-20Z" fill="#3cb98a"/></svg><i class="fall chocchip" style="left:10%;animation-duration:9s;animation-delay:-2s"></i><i class="fall mintleaf" style="left:22%;animation-duration:10s;animation-delay:-5s"></i><i class="fall chocchip" style="left:34%;animation-duration:8s;animation-delay:-7s"></i><i class="fall mintleaf" style="left:46%;animation-duration:11s;animation-delay:-3s"></i><i class="fall chocchip" style="left:58%;animation-duration:9s;animation-delay:-6s"></i><i class="fall mintleaf" style="left:70%;animation-duration:10s;animation-delay:-1s"></i><i class="fall chocchip" style="left:82%;animation-duration:8s;animation-delay:-4s"></i><i class="fall mintleaf" style="left:92%;animation-duration:11s;animation-delay:-8s"></i></div>
     </div>
     <h1>浣熊的钱袋子，今天也要鼓鼓的</h1>
     <p>多账户记账、每日自动计息、两级分类。点一点动物园的大家，他们会跟你说话。</p>
@@ -398,11 +472,24 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
   <section style="margin-top:0">
     <div class="sec-head">
       <div><h2>统计</h2><p>点大分类可以展开看详细子分类。</p></div>
-      <input id="statMonth" type="month" style="width:auto" aria-label="统计月份">
+      <div class="stat-controls">
+        <div class="stat-seg" role="group" aria-label="统计时段">
+          <button type="button" data-stat-mode="month" class="on" aria-pressed="true">月度</button>
+          <button type="button" data-stat-mode="half" aria-pressed="false">半年</button>
+          <button type="button" data-stat-mode="year" aria-pressed="false">年度</button>
+        </div>
+        <input id="statMonth" type="month" aria-label="统计月份">
+        <select id="statYear" aria-label="统计年份" hidden></select>
+        <select id="statHalf" aria-label="上半年或下半年" hidden>
+          <option value="1">上半年</option>
+          <option value="2">下半年</option>
+        </select>
+      </div>
     </div>
+    <div class="card period-overview" id="periodOverview" hidden></div>
     <div class="grid stats-grid">
-      <div class="card"><h3 style="margin:0 0 6px">支出分类</h3><div id="catStats"></div></div>
-      <div class="card"><h3 style="margin:0 0 6px">近 6 个月收支</h3><div class="chart" id="chart"></div>
+      <div class="card"><h3 style="margin:0 0 6px" id="catStatsTitle">支出分类</h3><div id="catStats"></div></div>
+      <div class="card"><h3 style="margin:0 0 6px" id="chartTitle">近 6 个月收支</h3><div class="chart-wrap"><div class="chart" id="chart"></div></div>
         <div class="legend"><span><i style="background:var(--green)"></i>收入</span><span><i style="background:var(--accent)"></i>支出</span></div>
         <div id="monthNote" class="note" style="margin-top:10px"></div>
       </div>
@@ -440,6 +527,7 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
     </div>
   </section>
   </div><!-- /page more -->
+<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.7</div>
 </div>
 
 <div class="global-bubble" id="globalBubble" aria-live="polite"></div>
@@ -452,7 +540,8 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
 "use strict";
 /* ============ 常量 ============ */
 var KEY = "zoo-ledger-v1";
-var THEMES = ["pink","forest","night","sakura","beach","maple","xmas"];
+var THEMES = ["pink","forest","night","sakura","beach","maple","xmas","magic","camp","ocean","carnival","mintchoco"];
+var THEME_LABELS = {pink:"🍰 粉色蛋糕店",forest:"🌲 奶油森林",night:"🌙 夜晚小鸮",sakura:"🌸 樱花春日",beach:"🏖️ 海边夏日",maple:"🍁 秋日枫林",xmas:"🎄 雪夜圣诞",magic:"🔮 魔法学院",camp:"⛺ 星空露营",ocean:"🪸 海底世界",carnival:"🎡 糖果游乐园",mintchoco:"🍫 薄巧冰淇淋"};
 function validTheme(t){ return THEMES.indexOf(t)>=0 ? t : "pink"; }
 var ACCOUNT_TYPES = ["现金","银行卡","支付宝","微信","信用卡","理财","其他"];
 var CATS = {
@@ -541,7 +630,7 @@ function outfitSVG(id){
   var c={raccoon:"#ef6f9c",otter:"#1f9db4",cat:"#e5638c",crow:"#7a76c9",owl:"#d9732f"}[id]||"#ef6f9c";
   function bow(x,y,col){return '<g><path d="M'+x+' '+y+' L'+(x-10)+' '+(y-7)+' Q'+(x-13)+' '+y+' '+(x-10)+' '+(y+7)+'Z" fill="'+col+'"/><path d="M'+x+' '+y+' L'+(x+10)+' '+(y-7)+' Q'+(x+13)+' '+y+' '+(x+10)+' '+(y+7)+'Z" fill="'+col+'"/><circle cx="'+x+'" cy="'+y+'" r="3.6" fill="#fff"/></g>';}
   /* 蝴蝶结锚点：各成员右耳旁/头顶侧上方，远离眼睛（眼中心 y=50~52） */
-  var bowPos={raccoon:[96,16],otter:[98,18],cat:[94,16],crow:[92,24],owl:[94,16]}[id]||[94,16];
+  var bowPos={raccoon:[96,16],otter:[98,30],cat:[94,16],crow:[92,24],owl:[94,16]}[id]||[94,16];
   function scarf(col,stripe){return '<rect x="36" y="87" width="48" height="12" rx="6" fill="'+col+'"/><rect x="70" y="96" width="12" height="16" rx="4" fill="'+col+'"/><path d="M44 87 v12 M56 87 v12 M70 104 h12" stroke="'+stripe+'" stroke-width="3"/>';}
   var chef='<g fill="#fff" stroke="#efd3da" stroke-width="2"><circle cx="43" cy="19" r="11"/><circle cx="60" cy="14" r="13"/><circle cx="77" cy="19" r="11"/><rect x="39" y="21" width="42" height="11" rx="5"/></g><rect x="39" y="28" width="42" height="5" fill="'+c+'"/>';
   var apron='<path d="M41 93 Q60 86 79 93 L84 109 L36 109Z" fill="#fffdfb" opacity=".96" stroke="#f0cfda" stroke-width="2"/><path d="M60 101 c-6-7-14-2-11 4 c2 4 7 6 11 9 c4-3 9-5 11-9 c3-6-5-11-11-4Z" fill="'+c+'" transform="translate(0,-6) scale(.82) translate(13,20)"/>';
@@ -568,20 +657,96 @@ function outfitSVG(id){
     +scarf(beretCol,"#f6ddc0");
   var xmas='<path d="M36 31 Q40 6 68 4 Q93 4 97 27 Q84 16 72 25 Q52 35 36 31Z" fill="#c84b4b"/><rect x="34" y="23" width="52" height="11" rx="5.5" fill="#fff"/><circle cx="97" cy="26" r="8" fill="#fff"/>'
     +scarf("#c84b4b","#fff");
+  /* 魔法学院：巫师帽（帽檐底 y38，不压眼）+ 小披风 + 星星扣 */
+  var magic='<path d="M34 108 Q38 88 60 86 Q82 88 86 108Z" fill="#4a3673"/><path d="M60 89 l1.8 3.8 4.2.5-3.1 2.9.9 4.1-3.8-2.1-3.8 2.1.9-4.1-3.1-2.9 4.2-.5Z" fill="#f2c14e"/>'
+    +'<path d="M38 34 L57 3 Q62 12 74 17 L82 34 Q60 27 38 34Z" fill="#55408a"/>'
+    +'<ellipse cx="60" cy="33" rx="33" ry="6.5" fill="#3d2c63"/><rect x="44" y="27" width="32" height="6" rx="3" fill="'+c+'"/>'
+    +'<path d="M58 14 l1.4 3 3.2.4-2.4 2.2.7 3.1-2.9-1.6-2.9 1.6.7-3.1-2.4-2.2 3.2-.4Z" fill="#f2c14e"/>';
+  /* 星空露营：毛线帽（帽檐底 y39）+ 格纹围巾 */
+  var knitCol={raccoon:"#c74e3a",otter:"#2e7d74",cat:"#e5638c",crow:"#5a6fb0",owl:"#d9732f"}[id]||"#c74e3a";
+  var camp='<path d="M35 33 Q37 9 60 9 Q83 9 85 33Z" fill="'+knitCol+'"/><circle cx="60" cy="8" r="7" fill="#fff3e0"/>'
+    +'<rect x="32" y="30" width="56" height="9" rx="4.5" fill="#fff3e0"/>'
+    +scarf(knitCol,"#fff3e0")+'<path d="M46 87 v12 M58 87 v12" stroke="#fff3e0" stroke-width="2.4" opacity=".7"/>';
+  /* 海底世界：潜水镜（半透明镜面居中对齐双眼 y40-64）+ 呼吸管 + 海星发夹 + 贝壳项链 */
+  var starClip='<path d="M94 12 l2.2 4.6 5 .6-3.7 3.4 1 4.9-4.5-2.5-4.5 2.5 1-4.9-3.7-3.4 5-.6Z" fill="#ffb84d"/>';
+  var ocean='<path d="M99 62 V30 q0-7 8-7" stroke="#ff8fab" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    +'<rect x="24" y="40" width="72" height="24" rx="12" fill="rgba(127,216,232,.5)" stroke="#1f9db4" stroke-width="4"/>'
+    +'<path d="M34 58 l10-12 M52 58 l10-12" stroke="rgba(255,255,255,.85)" stroke-width="3.4" stroke-linecap="round"/>'
+    +starClip+shell;
+  /* 糖果游乐园：派对帽（底 y35）+ 糖果发夹 + 小领结（y86-98，不遮嘴） */
+  var candyClip='<circle cx="93" cy="22" r="8" fill="#fff"/><path d="M87 17 a8 8 0 0 1 11 5 M86 25 a8 8 0 0 0 12 4" stroke="#ef6f9c" stroke-width="3.4" fill="none"/>';
+  var carnival='<path d="M47 34 L60 5 L73 34Z" fill="'+c+'"/><path d="M52 22 h16 M49.5 29 h21" stroke="#fff" stroke-width="3.4"/><circle cx="60" cy="5" r="5" fill="#f2b64f"/>'
+    +candyClip
+    +'<path d="M60 92 L44 85 v14Z M60 92 L76 85 v14Z" fill="'+c+'"/><circle cx="60" cy="92" r="4.6" fill="#fff"/>';
+  /* 薄巧冰淇淋（巧克力与薄荷约各半）：薄荷叶发夹/薄巧冰淇淋球帽（帽檐底 y38，不压眼）/巧克力蝴蝶结领结/薄巧条纹围巾，每位成员组合不同 */
+  function mintLeaf(x,y,rot){return '<g transform="translate('+x+' '+y+') rotate('+rot+')"><path d="M0 0 Q10-12 22-10 Q20 4 7 8 Q0 6 0 0Z" fill="#3cb98a"/><path d="M3 2 Q10-4 19-7" stroke="#1e8a66" stroke-width="2.2" fill="none"/></g>';}
+  var scoopCap='<path d="M36 32 Q38 8 60 8 L60 32Z" fill="#6b4226"/><path d="M60 8 Q82 8 84 32 L60 32Z" fill="#9fe0c3"/><circle cx="42" cy="30" r="7" fill="#54331c"/><circle cx="78" cy="30" r="7" fill="#57c79b"/>'
+    +'<rect x="32" y="30" width="28" height="8" rx="4" fill="#9fe0c3"/><rect x="60" y="30" width="28" height="8" rx="4" fill="#6b4226"/>'
+    +'<g fill="#9fe0c3"><circle cx="48" cy="18" r="3"/><circle cx="54" cy="25" r="2.6"/></g><g fill="#54331c"><circle cx="68" cy="15" r="3.2"/><circle cx="75" cy="24" r="2.8"/></g>';
+  var chocBowtie='<path d="M60 92 L44 85 v14Z M60 92 L76 85 v14Z" fill="#6b4226"/><circle cx="60" cy="92" r="4.6" fill="#9fe0c3"/>';
+  var mintScarf=scarf("#57c79b","#6b4226")+'<path d="M50 87 v12 M62 87 v12" stroke="#6b4226" stroke-width="2.6" opacity=".85"/>';
+  var chocScarf=scarf("#54331c","#9fe0c3")+'<path d="M50 87 v12 M62 87 v12" stroke="#9fe0c3" stroke-width="2.6" opacity=".85"/>';
+  var mintCollar='<path d="M42 88 Q60 100 78 88" stroke="#3cb98a" stroke-width="4.6" fill="none" stroke-linecap="round"/>'
+    +'<rect x="54" y="93" width="12" height="12" rx="3" fill="#6b4226" transform="rotate(-10 60 99)"/><circle cx="60" cy="99" r="2.2" fill="#9fe0c3"/>';
+  var mintchoco = id==="raccoon" ? scoopCap+chocBowtie
+    : id==="otter" ? mintLeaf(80,28,-16)+mintScarf
+    : id==="cat" ? bow(bowPos[0],bowPos[1],"#54331c")+mintCollar
+    : id==="crow" ? mintLeaf(82,20,-16)+chocScarf
+    : mintLeaf(82,18,-16)+chocBowtie;
   return '<g class="outfit outfit-pink">'+pink+'</g>'
     +'<g class="outfit outfit-forest">'+forest+'</g>'
     +'<g class="outfit outfit-night">'+night+'</g>'
     +'<g class="outfit outfit-sakura">'+sakura+'</g>'
     +'<g class="outfit outfit-beach">'+beach+'</g>'
     +'<g class="outfit outfit-maple">'+maple+'</g>'
-    +'<g class="outfit outfit-xmas">'+xmas+'</g>';
+    +'<g class="outfit outfit-xmas">'+xmas+'</g>'
+    +'<g class="outfit outfit-magic">'+magic+'</g>'
+    +'<g class="outfit outfit-camp">'+camp+'</g>'
+    +'<g class="outfit outfit-ocean">'+ocean+'</g>'
+    +'<g class="outfit outfit-carnival">'+carnival+'</g>'
+    +'<g class="outfit outfit-mintchoco">'+mintchoco+'</g>';
 }
 /* ============ 动物 SVG（原创手绘风） ============ */
 function animalSVG(id){
   var eye='<circle cx="42" cy="52" r="4.5" fill="#3a2a30"/><circle cx="78" cy="52" r="4.5" fill="#3a2a30"/><circle cx="43.5" cy="50.5" r="1.6" fill="#fff"/><circle cx="79.5" cy="50.5" r="1.6" fill="#fff"/>';
   var blush='<ellipse cx="30" cy="64" rx="7" ry="4.5" fill="#ffb3c9" opacity=".85"/><ellipse cx="90" cy="64" rx="7" ry="4.5" fill="#ffb3c9" opacity=".85"/>';
   if(id==="raccoon")return '<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M22 30 L14 8 L40 18Z" fill="#8a8f98"/><path d="M98 30 L106 8 L80 18Z" fill="#8a8f98"/><path d="M24 27 L19 14 L35 20Z" fill="#f6cfda"/><path d="M96 27 L101 14 L85 20Z" fill="#f6cfda"/><ellipse cx="60" cy="58" rx="44" ry="42" fill="#a7adb8"/><ellipse cx="60" cy="72" rx="28" ry="24" fill="#f4f1ea"/><path d="M20 46 Q60 30 100 46 L96 62 Q60 48 24 62Z" fill="#4c5058"/>'+eye+blush+'<ellipse cx="60" cy="68" rx="6" ry="4.5" fill="#3a2a30"/><path d="M54 78 Q60 83 66 78" stroke="#3a2a30" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 96 Q60 86 82 96 L78 108 L42 108Z" fill="#f2b64f"/><circle cx="60" cy="99" r="6" fill="#fff3d6"/><text x="60" y="103" font-size="9" text-anchor="middle" fill="#b97e1e" font-weight="bold">¥</text>'+outfitSVG(id)+'</svg>';
-  if(id==="otter")return '<svg viewBox="0 0 120 110" aria-hidden="true"><circle cx="26" cy="30" r="11" fill="#8a5a3b"/><circle cx="94" cy="30" r="11" fill="#8a5a3b"/><circle cx="26" cy="30" r="5.5" fill="#e8c39a"/><circle cx="94" cy="30" r="5.5" fill="#e8c39a"/><ellipse cx="60" cy="58" rx="43" ry="42" fill="#a06a42"/><ellipse cx="60" cy="72" rx="27" ry="23" fill="#f3e2c8"/>'+eye+blush+'<ellipse cx="60" cy="66" rx="7" ry="5" fill="#3a2a30"/><path d="M53 76 Q60 82 67 76" stroke="#3a2a30" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 100 Q60 88 80 100 L76 109 L44 109Z" fill="#7fc8bc"/><ellipse cx="60" cy="100" rx="10" ry="7" fill="#fff3f6"/><path d="M52 100 Q60 94 68 100" stroke="#ef6f9c" stroke-width="2.5" fill="none"/>'+outfitSVG(id)+'</svg>';
+  if(id==="otter")return '<svg viewBox="0 0 120 110" aria-hidden="true">'
+    /* 小而扁的耳朵，贴在头两侧偏下（去熊化：不再是头顶大圆耳） */
+    +'<ellipse cx="16" cy="52" rx="5.5" ry="7.5" fill="#6e4525" transform="rotate(-14 16 52)"/>'
+    +'<ellipse cx="104" cy="52" rx="5.5" ry="7.5" fill="#6e4525" transform="rotate(14 104 52)"/>'
+    +'<ellipse cx="16.5" cy="52" rx="2.4" ry="4" fill="#c99a68" transform="rotate(-14 16.5 52)"/>'
+    +'<ellipse cx="103.5" cy="52" rx="2.4" ry="4" fill="#c99a68" transform="rotate(14 103.5 52)"/>'
+    /* 略扁宽的头型 + 深棕毛色 */
+    +'<ellipse cx="60" cy="59" rx="45" ry="39" fill="#7d5230"/>'
+    /* 海獭标志性浅色脸盘与宽吻部 */
+    +'<ellipse cx="60" cy="57" rx="33" ry="29" fill="#e6c9a0"/>'
+    +'<ellipse cx="60" cy="73" rx="29" ry="21" fill="#f6e7cd"/>'
+    /* 头顶小毛旋 */
+    +'<path d="M52 23 Q58 15 66 21 Q60 19 56 25Z" fill="#7d5230"/>'
+    /* 小而圆的眼睛，间距略宽 */
+    +'<circle cx="40" cy="50" r="4" fill="#2e2118"/><circle cx="80" cy="50" r="4" fill="#2e2118"/>'
+    +'<circle cx="41.4" cy="48.6" r="1.4" fill="#fff"/><circle cx="81.4" cy="48.6" r="1.4" fill="#fff"/>'
+    /* 腮红 */
+    +'<ellipse cx="29" cy="65" rx="6.5" ry="4.2" fill="#ffb3c9" opacity=".85"/>'
+    +'<ellipse cx="91" cy="65" rx="6.5" ry="4.2" fill="#ffb3c9" opacity=".85"/>'
+    /* 大鼻镜 + 人中 + ω 嘴 */
+    +'<path d="M51 61 Q60 57 69 61 Q69 69 60 70 Q51 69 51 61Z" fill="#2e2118"/>'
+    +'<ellipse cx="56" cy="62.5" rx="3" ry="1.8" fill="#6b5546"/>'
+    +'<path d="M60 70 L60 75 M60 75 Q55 80 50 77 M60 75 Q65 80 70 77" stroke="#2e2118" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    /* 发达的胡须 */
+    +'<g stroke="#fff8ee" stroke-width="1.8" stroke-linecap="round" opacity=".95">'
+    +'<path d="M38 66 L16 61"/><path d="M38 71 L15 71"/><path d="M39 76 L17 81"/>'
+    +'<path d="M82 66 L104 61"/><path d="M82 71 L105 71"/><path d="M81 76 L103 81"/></g>'
+    /* 两侧水波纹小元素 */
+    +'<path d="M6 88 q5-5 10 0 q5 5 10 0" stroke="#7fc8bc" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    +'<path d="M94 88 q5-5 10 0 q5 5 10 0" stroke="#7fc8bc" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    /* 小爪子抱贝壳（服装层在其上，不打架） */
+    +'<ellipse cx="60" cy="100" rx="11" ry="8" fill="#fff3f6"/>'
+    +'<path d="M51 97 Q60 91 69 97 M53 102 Q60 97 67 102" stroke="#ef6f9c" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="45" cy="99" rx="8" ry="6" fill="#6e4525" transform="rotate(-18 45 99)"/>'
+    +'<ellipse cx="75" cy="99" rx="8" ry="6" fill="#6e4525" transform="rotate(18 75 99)"/>'
+    +outfitSVG(id)+'</svg>';
   if(id==="cat")return '<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M26 34 L20 10 L46 22Z" fill="#c9a189"/><path d="M94 34 L100 10 L74 22Z" fill="#c9a189"/><path d="M28 30 L25 17 L40 23Z" fill="#f6cfda"/><path d="M92 30 L95 17 L80 23Z" fill="#f6cfda"/><ellipse cx="60" cy="60" rx="42" ry="40" fill="#e3c3a8"/><g fill="none" stroke="#c9a189" stroke-width="3.4" stroke-linecap="round"><path d="M28 44 q6-7 12 0"/><path d="M80 44 q6-7 12 0"/><path d="M46 26 q6-7 12 0"/><path d="M64 26 q6-7 12 0"/><path d="M24 66 q6-7 12 0"/><path d="M84 66 q6-7 12 0"/></g>'+eye+blush+'<path d="M56 66 Q60 63 64 66 Q60 71 56 66Z" fill="#ef6f9c"/><path d="M60 69 Q56 75 51 72 M60 69 Q64 75 69 72" stroke="#3a2a30" stroke-width="2.6" fill="none" stroke-linecap="round"/><g stroke="#b98d6e" stroke-width="2.2" stroke-linecap="round"><path d="M14 62 L32 65"/><path d="M15 74 L32 71"/><path d="M106 62 L88 65"/><path d="M105 74 L88 71"/></g><path d="M44 100 Q60 92 76 100 L73 108 L47 108Z" fill="#ef6f9c"/><circle cx="60" cy="101" r="4" fill="#f2b64f"/>'+outfitSVG(id)+'</svg>';
   if(id==="crow")return '<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M40 22 Q60 4 84 20 Q70 14 60 24 Q50 13 40 22Z" fill="#2e3247"/><ellipse cx="60" cy="60" rx="40" ry="42" fill="#3c4260"/><ellipse cx="60" cy="78" rx="24" ry="22" fill="#565f87"/><circle cx="42" cy="50" r="6" fill="#fff"/><circle cx="78" cy="50" r="6" fill="#fff"/><circle cx="42" cy="51" r="3.4" fill="#23263a"/><circle cx="78" cy="51" r="3.4" fill="#23263a"/><ellipse cx="29" cy="63" rx="7" ry="4.5" fill="#8f86d8" opacity=".8"/><ellipse cx="91" cy="63" rx="7" ry="4.5" fill="#8f86d8" opacity=".8"/><path d="M48 60 L72 60 L60 76Z" fill="#f2b64f"/><path d="M48 60 L72 60 L60 67Z" fill="#d99a2b"/><path d="M22 66 Q8 84 24 96 Q30 78 32 68Z" fill="#2e3247"/><path d="M98 66 Q112 84 96 96 Q90 78 88 68Z" fill="#2e3247"/><circle cx="60" cy="94" r="7" fill="#f2c14e"/><text x="60" y="98" font-size="9" text-anchor="middle" fill="#8a5f10" font-weight="bold">¥</text>'+outfitSVG(id)+'</svg>';
   return '<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M28 30 L22 12 L44 22Z" fill="#8a6a4a"/><path d="M92 30 L98 12 L76 22Z" fill="#8a6a4a"/><ellipse cx="60" cy="60" rx="42" ry="43" fill="#a37d55"/><ellipse cx="60" cy="82" rx="25" ry="20" fill="#f3e6cf"/><g stroke="#c8a678" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M46 78 q5 5 10 0"/><path d="M64 78 q5 5 10 0"/><path d="M55 88 q5 5 10 0"/></g><circle cx="42" cy="50" r="13" fill="#fff8ec"/><circle cx="78" cy="50" r="13" fill="#fff8ec"/><circle cx="42" cy="51" r="6" fill="#2e2118"/><circle cx="78" cy="51" r="6" fill="#2e2118"/><circle cx="44" cy="49" r="2" fill="#fff"/><circle cx="80" cy="49" r="2" fill="#fff"/><ellipse cx="27" cy="66" rx="6.5" ry="4" fill="#ffb3c9" opacity=".8"/><ellipse cx="93" cy="66" rx="6.5" ry="4" fill="#ffb3c9" opacity=".8"/><path d="M53 62 L67 62 L60 71Z" fill="#f2b64f"/><path d="M20 64 Q8 84 24 96 Q30 76 31 66Z" fill="#8a6a4a"/><path d="M100 64 Q112 84 96 96 Q90 76 89 66Z" fill="#8a6a4a"/>'+outfitSVG(id)+'</svg>';
@@ -921,7 +1086,182 @@ function renderTxs(){
     });
   }); });
 }
+/* ============ 统计时段（月度 / 半年 / 年度） ============ */
+var statMode = "month";
+function periodMonths(mode, year, half){
+  var start = mode==="year" ? 1 : (half===2 ? 7 : 1);
+  var n = mode==="year" ? 12 : 6, out=[];
+  for(var i=0;i<n;i++) out.push(year+"-"+String(start+i).padStart(2,"0"));
+  return out;
+}
+function prevPeriodOf(mode, year, half){
+  if(mode==="year") return {year:year-1, half:half};
+  return half===2 ? {year:year, half:1} : {year:year-1, half:2};
+}
+function periodLabel(mode, year, half){
+  return mode==="year" ? year+" 年" : year+" 年"+(half===2?"下半年":"上半年");
+}
+function periodData(txs, months){
+  var set={}, inc=0, exp=0, count=0, days={}, byCat={};
+  months.forEach(function(m){ set[m]=1; });
+  var monthly = months.map(function(m){ return {month:m, inc:0, exp:0}; });
+  var mIdx={}; months.forEach(function(m,i){ mIdx[m]=i; });
+  (txs||[]).forEach(function(t){
+    var mo=monthOf(t.date);
+    if(!set[mo]) return;
+    count++; days[t.date]=1;
+    if(t.type==="income"){ inc+=t.amount; monthly[mIdx[mo]].inc+=t.amount; }
+    if(t.type==="expense"){
+      exp+=t.amount; monthly[mIdx[mo]].exp+=t.amount;
+      byCat[t.category]=byCat[t.category]||{total:0,subs:{}};
+      byCat[t.category].total+=t.amount;
+      var s=t.subcategory||"未选子分类";
+      byCat[t.category].subs[s]=(byCat[t.category].subs[s]||0)+t.amount;
+    }
+  });
+  var topCat="", topCatAmt=0, topSub="", topSubAmt=0;
+  Object.keys(byCat).forEach(function(c){
+    if(byCat[c].total>topCatAmt){ topCat=c; topCatAmt=byCat[c].total; }
+    Object.keys(byCat[c].subs).forEach(function(s){
+      if(byCat[c].subs[s]>topSubAmt){ topSub=c+"·"+s; topSubAmt=byCat[c].subs[s]; }
+    });
+  });
+  monthly.forEach(function(x){ x.inc=round2(x.inc); x.exp=round2(x.exp); });
+  inc=round2(inc); exp=round2(exp);
+  return {inc:inc, exp:exp, net:round2(inc-exp),
+    rate: inc>0 ? Math.round((inc-exp)/inc*100) : null,
+    count:count, days:Object.keys(days).length, byCat:byCat, monthly:monthly,
+    topCat:topCat, topCatAmt:round2(topCatAmt), topSub:topSub, topSubAmt:round2(topSubAmt)};
+}
+function interestForMonths(months){
+  return round2(state.accounts.reduce(function(s,a){
+    var c=computed[a.id]; if(!c) return s;
+    return s+months.reduce(function(x,m){ return x+(c.interestByMonth[m]||0); },0);
+  },0));
+}
+function currentPeriod(){
+  var now=new Date();
+  var yEl=document.getElementById("statYear"), hEl=document.getElementById("statHalf");
+  var year=parseInt(yEl&&yEl.value,10)||now.getFullYear();
+  var half=parseInt(hEl&&hEl.value,10)||(now.getMonth()>=6?2:1);
+  return {mode:statMode, year:year, half:half, months:periodMonths(statMode,year,half)};
+}
+function renderStatControls(){
+  document.querySelectorAll("[data-stat-mode]").forEach(function(b){
+    var on=b.dataset.statMode===statMode;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  var mEl=document.getElementById("statMonth"), yEl=document.getElementById("statYear"), hEl=document.getElementById("statHalf");
+  if(mEl) mEl.hidden = statMode!=="month";
+  if(yEl) yEl.hidden = statMode==="month";
+  if(hEl) hEl.hidden = statMode!=="half";
+  if(yEl){
+    var years={}, nowY=new Date().getFullYear(); years[nowY]=1;
+    (state.txs||[]).forEach(function(t){ var y=parseInt(String(t.date).slice(0,4),10); if(y) years[y]=1; });
+    var list=Object.keys(years).map(Number).sort(function(a,b){return b-a;});
+    var cur=parseInt(yEl.value,10);
+    if(list.indexOf(cur)<0) cur=nowY;
+    var html=list.map(function(y){ return '<option value="'+y+'"'+(y===cur?" selected":"")+'>'+y+' 年</option>'; }).join("");
+    if(yEl.innerHTML!==html) yEl.innerHTML=html;
+    yEl.value=String(cur);
+  }
+}
+function renderPeriodStats(){
+  var p=currentPeriod(), d=periodData(state.txs,p.months);
+  var label=periodLabel(p.mode,p.year,p.half);
+  var interest=interestForMonths(p.months);
+  var ov=document.getElementById("periodOverview");
+  if(ov){
+    ov.hidden=false;
+    ov.innerHTML='<h3 style="margin:0 0 10px">'+label+'总览</h3><div class="ms-grid">'
+      +'<div class="ms-cell"><div class="lab">总收入</div><div class="val pos">'+fmt(d.inc)+'</div></div>'
+      +'<div class="ms-cell"><div class="lab">总支出</div><div class="val neg">'+fmt(d.exp)+'</div></div>'
+      +'<div class="ms-cell"><div class="lab">结余'+(d.rate!==null?"（结余率 "+d.rate+"%）":"")+'</div><div class="val '+(d.net<0?"neg":"pos")+'">'+fmt(d.net)+'</div></div>'
+      +'<div class="ms-cell"><div class="lab">记账笔数 / 天数</div><div class="val">'+d.count+' 笔 · '+d.days+' 天</div></div>'
+      +'<div class="ms-cell"><div class="lab">利息入账</div><div class="val">'+fmt(interest)+'</div></div>'
+      +'<div class="ms-cell"><div class="lab">月均支出</div><div class="val">'+fmt(round2(d.exp/p.months.length))+'</div></div>'
+      +'</div>';
+  }
+  document.getElementById("catStatsTitle").textContent="支出分类 · "+label;
+  var cats=Object.keys(d.byCat).sort(function(a,b){return d.byCat[b].total-d.byCat[a].total;});
+  var max=cats.length?d.byCat[cats[0]].total:1;
+  document.getElementById("catStats").innerHTML = cats.length ? cats.map(function(c){
+    var subs=Object.keys(d.byCat[c].subs).sort(function(a,b){return d.byCat[c].subs[b]-d.byCat[c].subs[a];});
+    return '<div class="catrow"><button type="button" class="cathead" data-cat-toggle><span>'+esc(c)+' ▾</span><span>'+fmt(d.byCat[c].total)
+      +' <small style="color:var(--muted)">'+(d.exp?Math.round(d.byCat[c].total/d.exp*100):0)+'%</small></span></button>'
+      +'<div class="bar"><i style="width:'+Math.max(3,d.byCat[c].total/max*100)+'%"></i></div>'
+      +'<div class="subrows">'+subs.map(function(s){
+          return '<div class="subrow"><span>'+esc(c)+" · "+esc(s)+'</span><span>'+fmt(d.byCat[c].subs[s])+'</span></div>';
+        }).join("")+'</div></div>';
+  }).join("") : '<div class="note">'+label+'还没有支出记录，账本安安静静的，从第一笔开始就好。</div>';
+  document.querySelectorAll("[data-cat-toggle]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var rows=b.parentElement.querySelector(".subrows"); if(rows) rows.classList.toggle("open");
+    });
+  });
+  document.getElementById("chartTitle").textContent="逐月收支 · "+label;
+  var chart=document.getElementById("chart");
+  chart.classList.toggle("wide", p.mode==="year");
+  var mx=Math.max.apply(null, d.monthly.map(function(x){return Math.max(x.inc,x.exp);}).concat([1]));
+  chart.innerHTML=d.monthly.map(function(x){
+    return '<div class="mcol"><div class="bars">'
+      +'<i class="bi" style="height:'+Math.max(3,x.inc/mx*118)+'px" title="'+x.month+' 收入 '+fmt(x.inc)+'"></i>'
+      +'<i class="be" style="height:'+Math.max(3,x.exp/mx*118)+'px" title="'+x.month+' 支出 '+fmt(x.exp)+'"></i></div>'
+      +'<div class="ml">'+(+x.month.slice(5))+'月</div></div>';
+  }).join("");
+  document.getElementById("monthNote").innerHTML=label+"：收入 <b>"+fmt(d.inc)+"</b>，支出 <b>"+fmt(d.exp)+"</b>，结余 <b>"+fmt(d.net)+"</b>。";
+}
+function renderPeriodSummary(){
+  var box=document.getElementById("monthSummary");
+  if(!box) return;
+  var p=currentPeriod(), d=periodData(state.txs,p.months);
+  var label=periodLabel(p.mode,p.year,p.half);
+  var span=p.mode==="year"?"这一年":"这半年";
+  var prev=prevPeriodOf(p.mode,p.year,p.half);
+  var pd=periodData(state.txs,periodMonths(p.mode,prev.year,prev.half));
+  var prevLabel=periodLabel(p.mode,prev.year,prev.half);
+  var expDiff=round2(d.exp-pd.exp), netDiff=round2(d.net-pd.net);
+  var interest=interestForMonths(p.months);
+  box.className="card month-sum";
+  var msg;
+  if(d.count===0){
+    msg=["otter",label+"账本还安安静静的。没关系，从第一笔开始就好，我陪你慢慢记。"];
+  }else if(d.net>0 && d.rate!==null && d.rate>=30){
+    msg=["crow","嘎！"+span+"结余率有 "+d.rate+"%，省下来的每一枚硬币都亮晶晶的，我都帮你收好了。"];
+  }else if(d.net>0){
+    msg=["raccoon",span+"有结余，钱袋子又鼓了一点点。浣熊的努力，大家都看在眼里啦。"];
+  }else if(d.net<0){
+    msg=["otter",span+"花得比进账多一点，没关系的。账记清楚了，心里就有数，接下来我们慢慢来。"];
+  }else{
+    msg=["owl","咕，"+span+"收支刚好打平。账目清清楚楚，就是很好的开始。"];
+  }
+  if(d.count>0 && d.exp>0 && d.topCatAmt/d.exp>=0.5 && d.net>=0){
+    msg=["cat",span+"的支出有一半以上在「"+d.topCat+"」。不是说不好，只是提醒你留意一下，优雅地花钱也要心里有数。"];
+  }
+  var member=ANIMALS.filter(function(x){return x.id===msg[0];})[0];
+  var diffText=(pd.count>0||d.count>0)
+    ? (expDiff>0?"比"+prevLabel+"多花 "+fmt(expDiff):expDiff<0?"比"+prevLabel+"少花 "+fmt(-expDiff):"和"+prevLabel+"支出持平")
+    : prevLabel+"没有记录";
+  box.innerHTML="<h3>"+label+"小结</h3><div class=\"ms-sub\">动物园的大家一起陪你盘一盘"+span+"。</div>"
+    +'<div class="ms-grid">'
+    +'<div class="ms-cell"><div class="lab">总收入</div><div class="val pos">'+fmt(d.inc)+'</div></div>'
+    +'<div class="ms-cell"><div class="lab">总支出</div><div class="val neg">'+fmt(d.exp)+'</div></div>'
+    +'<div class="ms-cell"><div class="lab">结余'+(d.rate!==null?"（结余率 "+d.rate+"%）":"")+'</div><div class="val '+(d.net<0?"neg":"pos")+'">'+fmt(d.net)+'</div></div>'
+    +'<div class="ms-cell"><div class="lab">利息入账</div><div class="val">'+fmt(interest)+'</div></div>'
+    +'<div class="ms-cell"><div class="lab">支出最高大分类</div><div class="val">'+(d.topCat?esc(d.topCat):"—")+'</div><div class="lab">'+(d.topCat?fmt(d.topCatAmt):"暂无支出")+'</div></div>'
+    +'<div class="ms-cell"><div class="lab">支出最高子分类</div><div class="val" style="font-size:15px">'+(d.topSub?esc(d.topSub):"—")+'</div><div class="lab">'+(d.topSub?fmt(d.topSubAmt):"暂无支出")+'</div></div>'
+    +'<div class="ms-cell"><div class="lab">记账笔数 / 天数</div><div class="val">'+d.count+' 笔 · '+d.days+' 天</div></div>'
+    +'<div class="ms-cell"><div class="lab">与'+prevLabel+'对比</div><div class="val" style="font-size:15px">'+diffText+'</div><div class="lab">上期支出 '+fmt(pd.exp)+' · 结余变化 '+(netDiff>0?"+":"")+fmt(netDiff)+'</div></div>'
+    +'</div>'
+    +'<div class="ms-msg"><b>'+member.name+'</b> 留言：'+esc(msg[1])+'</div>';
+}
 function renderStats(){
+  renderStatControls();
+  if(statMode!=="month"){ renderPeriodStats(); return; }
+  var ov=document.getElementById("periodOverview"); if(ov) ov.hidden=true;
+  document.getElementById("catStatsTitle").textContent="支出分类";
+  document.getElementById("chartTitle").textContent="近 6 个月收支";
+  document.getElementById("chart").classList.remove("wide");
   var m = document.getElementById("statMonth").value || thisMonth();
   var byCat = {};
   state.txs.forEach(function(t){
@@ -994,6 +1334,7 @@ function monthSummaryData(txs, m){
     prevMonth:pm, prevExp:prevExp, expDiff:round2(exp-prevExp)};
 }
 function renderMonthSummary(){
+  if(statMode!=="month"){ renderPeriodSummary(); return; }
   var box=document.getElementById("monthSummary");
   if(!box) return;
   var now=new Date(), day=now.getDate();
@@ -1061,6 +1402,8 @@ function renderAll(){
   document.querySelectorAll("[data-theme-btn]").forEach(function(b){
     b.classList.toggle("on", b.dataset.themeBtn===validTheme(state.theme));
   });
+  var tc=document.getElementById("themeCurrent");
+  if(tc) tc.textContent = THEME_LABELS[validTheme(state.theme)];
   renderGreet(); renderBadges(); renderSummary(); renderDecisions(); renderAccounts(); renderFilters(); renderTxs(); renderStats(); renderMonthSummary();
 }
 
@@ -1819,6 +2162,7 @@ function renderDecZoo(){
 /* ============ 初始化 ============ */
 function init(){
   document.getElementById("statMonth").value=thisMonth();
+  document.getElementById("statHalf").value = new Date().getMonth()>=6 ? "2" : "1";
   renderZoo();
   renderDecZoo();
   renderAll();
@@ -1839,8 +2183,32 @@ function init(){
   });
   if(window.addEventListener) window.addEventListener("hashchange",function(){ showPage(pageFromHash()); });
   showPage(pageFromHash(), false);
+  var themeToggle=document.getElementById("themeToggle"), themePanel=document.getElementById("themePanel");
+  function setThemePanel(open){
+    if(!themePanel || !themeToggle) return;
+    if(open){
+      themePanel.hidden=false;
+      requestAnimationFrame(function(){ themePanel.classList.add("open"); });
+    }else{
+      themePanel.classList.remove("open");
+      themePanel.hidden=true;
+    }
+    themeToggle.setAttribute("aria-expanded", open?"true":"false");
+  }
+  if(themeToggle) themeToggle.addEventListener("click",function(e){
+    e.stopPropagation();
+    setThemePanel(themePanel.hidden);
+  });
+  document.addEventListener("click",function(e){
+    if(themePanel && !themePanel.hidden && !themePanel.contains(e.target)) setThemePanel(false);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape" && themePanel && !themePanel.hidden) setThemePanel(false);
+  });
   document.querySelectorAll("[data-theme-btn]").forEach(function(b){
-    b.addEventListener("click",function(){ state.theme=validTheme(b.dataset.themeBtn); save(); renderAll(); });
+    b.addEventListener("click",function(){
+      state.theme=validTheme(b.dataset.themeBtn); save(); renderAll(); setThemePanel(false);
+    });
   });
   document.getElementById("addAccountBtn").addEventListener("click",function(){ openAccountForm(); });
   document.getElementById("addTxBtn").addEventListener("click",function(){ openTxForm(); });
@@ -1857,6 +2225,14 @@ function init(){
     document.getElementById(id).addEventListener("change",renderTxs);
   });
   document.getElementById("statMonth").addEventListener("change",renderStats);
+  document.querySelectorAll("[data-stat-mode]").forEach(function(b){
+    b.addEventListener("click",function(){
+      statMode=b.dataset.statMode; renderStats(); renderMonthSummary();
+    });
+  });
+  ["statYear","statHalf"].forEach(function(id){
+    document.getElementById(id).addEventListener("change",function(){ renderStats(); renderMonthSummary(); });
+  });
   renderHearts();
   document.getElementById("decideBtn").addEventListener("click",runDecision);
   document.getElementById("decItem").addEventListener("keydown",function(e){ if(e.key==="Enter") runDecision(); });
