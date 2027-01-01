@@ -169,6 +169,16 @@ html[data-theme="supermarket"] .outfit-supermarket{display:block}
 html[data-theme="night"] .greet b,html[data-theme="xmas"] .greet b,html[data-theme="magic"] .greet b,html[data-theme="camp"] .greet b,html[data-theme="ocean"] .greet b,html[data-theme="vault"] .greet b{color:var(--gold)}
 .task{margin-top:6px;font-size:14px}
 .task .done{color:var(--green);font-weight:800}
+.daily-talk{margin-top:12px;background:var(--card);border:2px solid var(--accent2);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);position:relative;text-align:left}
+.daily-talk[hidden]{display:none}
+.daily-talk .dt-tag{display:inline-block;background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.daily-talk .dt-row{display:flex;gap:10px;align-items:flex-start;margin-top:6px}
+.daily-talk .dt-row svg{width:46px;height:42px;flex:none}
+.daily-talk .dt-line{line-height:1.6;font-size:14.5px;padding-top:4px}
+.daily-talk .dt-line b{color:var(--accent)}
+html[data-theme="night"] .daily-talk .dt-line b,html[data-theme="xmas"] .daily-talk .dt-line b,html[data-theme="magic"] .daily-talk .dt-line b,html[data-theme="camp"] .daily-talk .dt-line b,html[data-theme="ocean"] .daily-talk .dt-line b,html[data-theme="vault"] .daily-talk .dt-line b{color:var(--gold)}
+.daily-talk .dt-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.daily-talk .dt-btns button{border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;min-height:36px}
 .zoo{display:flex;justify-content:space-between;gap:4px;margin-top:16px;flex-wrap:wrap}
 .animal{flex:1 1 90px;max-width:180px;background:none;border:0;padding:6px 2px 2px;position:relative;text-align:center;border-radius:18px}
 .animal svg{width:100%;max-width:118px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.10))}
@@ -435,6 +445,7 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
     <h1>浣熊的钱袋子，今天也要鼓鼓的</h1>
     <p>多账户记账、每日自动计息、两级分类。点一点动物园的大家，他们会跟你说话。</p>
     <div class="greet" id="greet"></div>
+    <div class="daily-talk" id="dailyTalk" hidden></div>
     <div class="zoo" id="zoo"></div>
   </header>
 
@@ -576,7 +587,7 @@ html[data-theme="night"] .global-bubble b,html[data-theme="xmas"] .global-bubble
     </div>
   </section>
   </div><!-- /page more -->
-<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.12</div>
+<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0 26px">动物园蛋糕店账本 · v5.13</div>
 </div>
 
 <div class="global-bubble" id="globalBubble" aria-live="polite"></div>
@@ -994,23 +1005,187 @@ var DAWN_LINES = [
   ["raccoon","清晨第一笔，带着晨露的清新，记好啦。"],
   ["otter","哗啦，这么早！小溪都还没醒，你先醒啦。"]
 ];
-/* 节日彩蛋（固定日期） */
+/* 节日彩蛋：固定日期 + 农历（浏览器中文历计算）+ 清明近似表 */
 var FESTIVALS = {
   "01-01":["raccoon","元旦快乐！新的一年，钱袋子和快乐一起长大！"],
   "02-14":["otter","情人节快乐！抱着小贝壳，把爱意都记进账本里。"],
-  "03-08":["cat","女神节快乐！今天的你，优雅又闪闪发光。"],
+  "03-08":["cat","妇女节快乐！今天的你，优雅又闪闪发光。"],
+  "05-01":["crow","劳动节快乐！休息也是一种认真生活，嘎。"],
   "05-20":["otter","520！今天适合表白，也适合记一笔甜甜的账。"],
   "06-01":["raccoon","儿童节快乐！浣熊永远是小朋友，今天多吃颗糖。"],
   "10-01":["crow","国庆快乐！假期也要把亮晶晶的账记好哦。"],
+  "10-31":["owl","万圣夜快乐。咕，不给糖就……帮你把账记好。"],
   "11-11":["crow","双十一到啦，购物车冷静点，决策所随时开庭！"],
   "12-24":["owl","平安夜快乐。咕，今晚早点休息，苹果我帮你守着。"],
   "12-25":["otter","圣诞快乐！哗啦啦，礼物和好运一起到账。"],
   "12-31":["owl","跨年夜啦。这一年的账都记清楚了，明年继续陪你。"]
 };
-function festivalToday(now){
+var FESTIVAL_TALK = {
+  "01-01":{title:"🎆 元旦",lines:[["raccoon","元旦快乐！新的一年，钱袋子和快乐一起长大！"],["owl","咕，新年第一页账，我陪你慢慢写。"]]},
+  "02-14":{title:"💗 情人节",lines:[["otter","情人节快乐！抱着小贝壳，把爱意都记进账本里。"],["cat","喵，今天的浪漫也要优雅，预算里留一颗糖的位置。"]]},
+  "03-08":{title:"🌸 妇女节",lines:[["cat","妇女节快乐！今天的你，优雅又闪闪发光。"],["raccoon","给自己买束花吧，记在快乐那一栏！"]]},
+  "05-01":{title:"🌿 劳动节",lines:[["crow","劳动节快乐！休息也是一种认真生活，嘎。"],["otter","哗啦，今天就浮在水面上慢慢漂，账晚点记也行。"]]},
+  "05-20":{title:"💌 520",lines:[["otter","520！今天适合表白，也适合记一笔甜甜的账。"],["owl","咕，爱意入账，利息是每天多喜欢一点。"]]},
+  "06-01":{title:"🍬 儿童节",lines:[["raccoon","儿童节快乐！浣熊永远是小朋友，今天多吃颗糖。"],["crow","嘎，我收藏的亮晶晶糖纸分你一张！"]]},
+  "10-01":{title:"🎈 国庆节",lines:[["crow","国庆快乐！假期也要把亮晶晶的账记好哦。"],["raccoon","放假啦，吃好玩好，回来慢慢补账。"]]},
+  "10-31":{title:"🎃 万圣夜",lines:[["owl","万圣夜快乐。咕，不给糖就……帮你把账记好。"],["cat","喵，本猫的南瓜灯只照亮糊涂账，不吓浣熊。"]]},
+  "11-11":{title:"🛒 双十一",lines:[["crow","双十一到啦，购物车冷静点，决策所随时开庭！"],["owl","咕，先问一句：是需要，还是被折扣推着走？"]]},
+  "12-24":{title:"🍎 平安夜",lines:[["owl","平安夜快乐。咕，今晚早点休息，苹果我帮你守着。"],["otter","哗啦，平安就是最大的到账。"]]},
+  "12-25":{title:"🎄 圣诞节",lines:[["otter","圣诞快乐！哗啦啦，礼物和好运一起到账。"],["raccoon","袜子里塞满快乐，钱袋子也暖暖的！"]]},
+  "12-31":{title:"🎆 跨年夜",lines:[["owl","跨年夜啦。这一年的账都记清楚了，明年继续陪你。"],["raccoon","一起跨年！热饮端稳，明年也要鼓鼓的！"]]},
+  "lunar-newyear":{title:"🧧 春节",lines:[["raccoon","新春快乐！红包和好运一起进钱袋子！"],["crow","嘎，恭喜发财，亮晶晶的祝福全归你！"]]},
+  "lunar-eve":{title:"🏮 除夕",lines:[["owl","除夕啦。咕，旧年的账翻过去，今晚好好吃饭。"],["otter","哗啦，年夜饭的快乐，我帮你记在心里。"]]},
+  "lunar-lantern":{title:"🏮 元宵节",lines:[["otter","元宵节快乐！汤圆圆圆，账也圆圆满满。"],["cat","喵，花灯再亮，也没有你的余额好看。"]]},
+  "qingming":{title:"🌱 清明",lines:[["owl","清明时节，咕，慢慢走，记得想念也记得照顾自己。"],["raccoon","春天的风软软的，今天对自己温柔一点。"]]},
+  "lunar-duanwu":{title:"🍃 端午节",lines:[["otter","端午安康！粽子吃甜的还是咸的，我都陪你。"],["crow","嘎，艾草挂好，糊涂账退散！"]]},
+  "lunar-qixi":{title:"🌌 七夕",lines:[["cat","七夕快乐。喵，银河那么远，快乐要记在近处。"],["owl","咕，星星替你守着愿望，我替你守着账本。"]]},
+  "lunar-midautumn":{title:"🌕 中秋节",lines:[["owl","中秋快乐。咕，月亮圆圆，家人和快乐都团圆。"],["raccoon","月饼分你一半，钱袋子也分你一半（云分）！"]]},
+  "lunar-chongyang":{title:"🍂 重阳节",lines:[["crow","重阳安康！登高望远，嘎，风景和余额一起看。"],["otter","哗啦，给长辈打个电话，温暖也是一种到账。"]]}
+};
+/* 清明近似日期（2026-2035 查表，之后按 4 月 5 日近似） */
+var QINGMING = {2026:"04-05",2027:"04-05",2028:"04-04",2029:"04-04",2030:"04-05",2031:"04-05",2032:"04-04",2033:"04-04",2034:"04-05",2035:"04-05"};
+function lunarKey(now){
+  try{
+    var parts = new Intl.DateTimeFormat("zh-Hans-u-ca-chinese",{month:"long",day:"numeric"}).formatToParts(now);
+    var m="",d="";
+    parts.forEach(function(x){ if(x.type==="month")m=x.value; if(x.type==="day")d=x.value; });
+    return m+"-"+d;
+  }catch(e){ return ""; }
+}
+function festivalInfo(now){
   now = now || new Date();
   var key = String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-  return FESTIVALS[key] || null;
+  var lk = lunarKey(now);
+  if(lk==="正月-1") return FESTIVAL_TALK["lunar-newyear"];
+  if(lk==="正月-15") return FESTIVAL_TALK["lunar-lantern"];
+  if(lk==="五月-5") return FESTIVAL_TALK["lunar-duanwu"];
+  if(lk==="七月-7") return FESTIVAL_TALK["lunar-qixi"];
+  if(lk==="八月-15") return FESTIVAL_TALK["lunar-midautumn"];
+  if(lk==="九月-9") return FESTIVAL_TALK["lunar-chongyang"];
+  var tomorrow = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  if(lunarKey(tomorrow)==="正月-1") return FESTIVAL_TALK["lunar-eve"];
+  if(key===(QINGMING[now.getFullYear()]||"04-05")) return FESTIVAL_TALK["qingming"];
+  return FESTIVAL_TALK[key] || null;
+}
+function festivalToday(now){
+  var info = festivalInfo(now);
+  return info ? info.lines[0] : null;
+}
+
+/* ============ 每日上线对话（v5.13） ============ */
+/* 五位成员轮换对话池：[说话者, 台词, 回应者, 回应]；浣熊是女孩子，其余是男孩子 */
+var DAILY_TALK = [
+  ["raccoon","今天也来啦！钱袋子拍一拍，听听声响，嗯，踏实。","owl","咕，账本扉页写好了：浣熊今日到店。"],
+  ["otter","哗啦啦，抱着小贝壳陪你开工，记账不孤单。","raccoon","有你陪着，花钱都不心慌啦。"],
+  ["cat","喵，银灰色的毛理顺了，账也要理顺。","crow","嘎，我的黑嘴巴负责盯着每一枚硬币。"],
+  ["crow","嘎，今天有没有什么亮晶晶的好事？","raccoon","有！余额就是亮晶晶的好事。"],
+  ["owl","咕，眉毛严肃，心里可软了。今天慢慢记。","otter","哗啦，慢慢来，我浮着陪你。"],
+  ["raccoon","洗洗小手，洗洗小账，心情都亮晶晶。","cat","喵，优雅的开场，本猫批准。"],
+  ["otter","别怕花钱，记下来就不怕啦。","owl","咕，记清楚了，心里就亮堂了。"],
+  ["cat","花钱要花在刀刃上，刀刃也要好看。","raccoon","那今天的快乐，也要花得漂漂亮亮！"],
+  ["crow","省下来的钱，都会变成宝藏。","otter","哗啦，宝藏里给我留颗小贝壳的位置。"],
+  ["owl","复利是时间的魔法，我每天都在施法。","raccoon","那我负责每天开心，魔法加倍！"],
+  ["raccoon","存钱就像囤坚果，一颗一颗来。","crow","嘎，坚果和硬币，我都帮你数。"],
+  ["otter","累的时候就靠着我歇一会儿吧。","cat","喵，歇好了再优雅地继续。"],
+  ["cat","卷卷的毛，卷卷的账，都要理顺。","owl","咕，理顺了，我盖个严肃的章。"],
+  ["crow","屋顶上风景好，账本也看得清清楚楚。","raccoon","那你帮我看看，快乐是不是又涨了？"],
+  ["owl","白天我也醒着，别小看小鸮。","crow","嘎，白天黑夜，动物园都有人值班。"],
+  ["raccoon","今天也要好好吃饭、好好存钱。","otter","哗啦，吃饱了才有力气记账！"],
+  ["otter","每一笔账，都像一颗小石子，沉到心底很安心。","owl","咕，沉得稳，梦里都踏实。"],
+  ["cat","傲娇是我的保护色，关心才是真的。","raccoon","知道啦，你的关心我收下啦。"],
+  ["crow","别小看小钱，攒起来亮闪闪。","cat","喵，小钱也要有体面，我同意。"],
+  ["owl","账目清楚，梦里都踏实。","raccoon","那今晚我做个钱袋子鼓鼓的梦！"],
+  ["raccoon","尾巴圈住钱袋子，谁也别想偷走。","crow","嘎，我在屋顶放哨，放心。"],
+  ["otter","要不要一起晒晒太阳，再记账？","raccoon","好呀，阳光和余额一起暖暖的。"],
+  ["cat","理毛三分钟，理账一分钟，完美。","otter","哗啦，我理贝壳也只要一分钟。"],
+  ["crow","收集快乐，也收集余额上涨的瞬间。","owl","咕，收藏册我帮你登记好了。"],
+  ["owl","理性告诉我存钱，心软告诉我也要快乐。","cat","喵，两边都要，这才叫优雅。"],
+  ["raccoon","账本翻一翻，成就感满满的。","otter","哗啦啦，为你鼓掌，小贝壳都响了。"],
+  ["otter","游啊游，游向余额变多的方向。","crow","嘎，我在天上给你指路。"],
+  ["cat","喵呜，今天的你也很体面。","raccoon","被夸啦，今天更要开开心心记账！"],
+  ["crow","每一枚硬币，都有它闪光的时刻。","owl","咕，闪光的时刻，我都记在账上了。"],
+  ["owl","盯——我在盯着利息一点点长大。","raccoon","辛苦啦，利息长大了请你吃小饼干。"],
+  ["raccoon","囤货可以，囤账也要勤快哦。","cat","喵，囤得优雅，记的清楚。"],
+  ["otter","我的小爪子，专门用来给你比心。","raccoon","比心收到！今天的好运加满。"],
+  ["cat","伸个懒腰，优雅地看看余额。","owl","咕，看完了记得备份，我才放心。"],
+  ["crow","嘎，黑嘴巴才是乌鸦的标配，看我多帅。","otter","哗啦，帅！小贝壳都看呆了。"],
+  ["owl","夜里我守着账本，你安心睡。","raccoon","有夜巡守着，浣熊睡得香香的。"],
+  ["raccoon","今天的快乐和支出，都记下来啦。","crow","嘎，快乐那栏，我给它画颗星。"]
+];
+function dayNumber(now){
+  return Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+}
+function milestoneInfo(now){
+  /* 里程碑：记账天数（自最早流水日起）与笔数；温柔庆祝，不施压 */
+  var DAY_MARKS=[7,30,50,100,200,365,500,730,1000];
+  var COUNT_MARKS=[10,50,100,200,500,1000,2000];
+  var out=[];
+  if(state.txs.length){
+    var first=state.txs.map(function(t){return t.date;}).sort()[0];
+    var days=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-parseD(first).getTime()+parseD(first).getTimezoneOffset()*60000)/86400000)+1;
+    DAY_MARKS.forEach(function(m){
+      if(days>=m) out.push({key:"day"+m,exact:days===m,title:"🎉 记账第 "+m+" 天",
+        lines:[["raccoon","哇，记账第 "+m+" 天啦！钱袋子陪我走了这么远！"],
+               ["owl","咕，从 "+first+" 到今天，每一页我都守着。慢慢来，快乐最重要。"]]});
+    });
+    COUNT_MARKS.forEach(function(m){
+      if(state.txs.length>=m) out.push({key:"count"+m,exact:state.txs.length===m,title:"🎉 记账满 "+m+" 笔",
+        lines:[["crow","嘎嘎！累计记账满 "+m+" 笔啦，账本大山又高了一截！"],
+               ["otter","哗啦啦，小贝壳为你鼓掌，每一笔都算数。"]]});
+    });
+  }
+  return out;
+}
+var dailyTalkIdx=null;
+var dailyShownThisLoad=false;
+function renderDailyTalk(forceNext){
+  var box=document.getElementById("dailyTalk");
+  if(!box) return;
+  if(dailyShownThisLoad && !forceNext) return true;
+  var now=new Date(), today=todayStr();
+  state.flags=state.flags||{};
+  var shown=state.flags.milestonesShown||(state.flags.milestonesShown={});
+  var miles=milestoneInfo(now);
+  if(!state.flags.dailyTalkInit){
+    /* 首次升级：已错过的里程碑静默标记，只庆祝正好今天/正好满笔的 */
+    miles.forEach(function(m){ if(!m.exact) shown[m.key]=today; });
+    state.flags.dailyTalkInit=true; save();
+  }
+  var pending=miles.filter(function(m){ return !shown[m.key]; });
+  var pick=null, kind="daily";
+  if(pending.length){ pick=pending[pending.length-1]; kind="milestone"; }
+  else{
+    var fest=festivalInfo(now);
+    if(fest){ pick=fest; kind="festival"; }
+  }
+  if(!forceNext && state.flags.lastDailyTalk===today+":"+kind+(pick&&pick.key?":"+pick.key:"")){
+    if(!dailyShownThisLoad) box.hidden=true; return false;
+  }
+  var title, lines;
+  if(pick){ title=pick.title; lines=pick.lines; }
+  else{
+    if(dailyTalkIdx===null) dailyTalkIdx=dayNumber(now)%DAILY_TALK.length;
+    if(forceNext) dailyTalkIdx=(dailyTalkIdx+1)%DAILY_TALK.length;
+    var d=DAILY_TALK[dailyTalkIdx];
+    title="💬 今日动物园对话"; lines=[[d[0],d[1]],[d[2],d[3]]];
+  }
+  box.innerHTML='<span class="dt-tag">'+esc(title)+'</span>'
+    + lines.map(function(l){
+        var a=ANIMALS.filter(function(x){return x.id===l[0];})[0]||ANIMALS[0];
+        return '<div class="dt-row">'+animalSVG(a.id)+'<div class="dt-line"><b>'+esc(a.name)+'</b>：'+esc(l[1])+'</div></div>';
+      }).join("")
+    + '<div class="dt-btns">'
+    + (kind==="daily" ? '<button type="button" id="dtNext">换一句</button>' : '')
+    + '<button type="button" id="dtClose">知道啦</button></div>';
+  box.hidden=false; dailyShownThisLoad=true;
+  state.flags.lastDailyTalk=today+":"+kind+(pick&&pick.key?":"+pick.key:"");
+  if(kind==="milestone" && pick) shown[pick.key]=today;
+  save();
+  var close=document.getElementById("dtClose");
+  if(close) close.addEventListener("click",function(){ box.hidden=true; });
+  var next=document.getElementById("dtNext");
+  if(next) next.addEventListener("click",function(){ renderDailyTalk(true); });
+  return true;
 }
 /* 切换主题的专属一句话 */
 var THEME_LINES = {
@@ -2521,7 +2696,7 @@ function showPage(name, scroll){
     el.setAttribute("aria-selected", on?"true":"false");
   });
   // 切页时刷新该页内容，保证数据最新；统计页重渲染图表
-  if(name==="home"){ renderGreet(); renderSummary(); }
+  if(name==="home"){ renderGreet(); renderSummary(); try{ renderDailyTalk(false); }catch(e){} }
   else if(name==="decision"){ renderDecisions(); }
   else if(name==="accounts"){ renderAccounts(); }
   else if(name==="records"){ renderFilters(); renderTxs(); }
@@ -2654,8 +2829,10 @@ function init(){
     react("interest"); interestReacted=true;
   }
   state.lastInterestSeen=round2(totalInterest); save();
-  // 打开约 0.6 秒后，值班成员冒泡一句时段台词（利息报喜时不抢话）
-  if(!interestReacted){
+  var dailyShown=false;
+  try{ renderDailyTalk(false); dailyShown=dailyShownThisLoad; }catch(e){}
+  // 打开约 0.6 秒后，值班成员冒泡一句时段台词（利息报喜/今日对话已显示时不抢话）
+  if(!interestReacted && !dailyShown){
     var nowD=new Date(), fest0=festivalToday(nowD);
     if(fest0){
       unlockEgg();
